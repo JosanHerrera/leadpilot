@@ -71,3 +71,20 @@ Conceptos y herramientas aprendidos durante el proyecto.
 - `app/config.py` (secretos) · `database.py` (conexión) · `models.py` (tablas) · `schemas.py` (validación) · `main.py` (endpoints).
 - **requirements.txt**: lista de librerías con versiones. Se crea con `pip freeze > requirements.txt` y se instala con `pip install -r requirements.txt`.
 - ⚠️ En PowerShell, `>` guarda en UTF-16: cambiarlo a **UTF-8** (abajo a la derecha en VS Code).
+
+## Fase 2 — Agente con IA
+
+### Modelo de IA (LLM)
+- Usamos **Gemini Flash-Lite** (Google), nivel gratuito, sin tarjeta.
+- Azure OpenAI descartado: el crédito gratuito dura 30 días y para usar la IA hay que pasar a pago por uso.
+- **langchain-google-genai**: el "enchufe" de LangChain para Gemini.
+- `app/llm.py` es el único archivo que sabe qué proveedor usamos → cambiar de IA sin tocar el resto (no depender de un proveedor).
+- El modelo se elige en el `.env` (`LLM_MODELO`).
+- `timeout` y `max_retries`: para que la IA dé un error claro en vez de quedarse colgada.
+- `.invoke()` envía el mensaje · `.text` devuelve solo el texto de la respuesta.
+
+### Errores aprendidos
+- Leer siempre la **última línea** de un error.
+- `401` = clave no válida · `503` = el servidor del proveedor está saturado (no es culpa nuestra).
+- Si cambias el `.env`, **cierra las terminales y abre una nueva** (VS Code guarda los valores antiguos y tienen prioridad).
+- Si un secreto aparece en una captura → cambiarlo (borrar clave y crear otra).
