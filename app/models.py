@@ -1,7 +1,7 @@
 # Modelos: las tablas de la base de datos, escritas en Python
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, Text, func
+from sqlalchemy import DateTime, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -12,6 +12,7 @@ class Lead(Base):
 
     __tablename__ = "leads"
 
+    # Datos del formulario
     id: Mapped[int] = mapped_column(primary_key=True)
     nombre: Mapped[str] = mapped_column(String(100))
     email: Mapped[str] = mapped_column(String(255))
@@ -22,3 +23,13 @@ class Lead(Base):
     fecha_creacion: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+    # Resultados del agente: enrichment
+    sector: Mapped[str | None] = mapped_column(String(100))
+    tamano_estimado: Mapped[str | None] = mapped_column(String(50))
+    necesidad: Mapped[str | None] = mapped_column(Text)
+    resumen: Mapped[str | None] = mapped_column(Text)
+
+    # Resultados del agente: scoring
+    puntuacion: Mapped[int | None] = mapped_column(Integer)
+    motivo_puntuacion: Mapped[str | None] = mapped_column(Text)

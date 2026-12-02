@@ -22,4 +22,12 @@ class LeadRespuesta(LeadCrear):
     estado: str
     fecha_creacion: datetime
 
+    # Resultados del agente (pueden estar vacíos si la IA falló)
+    sector: str | None = None
+    tamano_estimado: str | None = None
+    necesidad: str | None = None
+    resumen: str | None = None
+    puntuacion: int | None = None
+    motivo_puntuacion: str | None = None
+
     model_config = ConfigDict(from_attributes=True)

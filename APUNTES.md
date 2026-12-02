@@ -88,3 +88,21 @@ Conceptos y herramientas aprendidos durante el proyecto.
 - `401` = clave no válida · `503` = el servidor del proveedor está saturado (no es culpa nuestra).
 - Si cambias el `.env`, **cierra las terminales y abre una nueva** (VS Code guarda los valores antiguos y tienen prioridad).
 - Si un secreto aparece en una captura → cambiarlo (borrar clave y crear otra).
+
+### LangGraph (el agente)
+- **Agente**: la IA hace varias tareas en orden, pasándose información.
+- **LangGraph**: monta el agente como un diagrama de pasos.
+- **Nodo**: cada paso (una función). Nuestros nodos: `enriquecer` y `puntuar`.
+- **Arista (edge)**: cada flecha, el orden de los pasos. `START` → enriquecer → puntuar → `END`.
+- **Estado**: la "carpeta" que viaja por el diagrama. Cada nodo lee y devuelve solo lo que añade.
+- **Salida estructurada** (`with_structured_output`): obliga a la IA a rellenar una ficha (Pydantic) en vez de texto libre. Así la nota es un número que se puede guardar.
+- **Prompt con criterios claros** → la nota es **explicable**.
+- Probar con leads buenos y malos: Laura 85-90, Pepe (gmail, vago) 10.
+- La IA no responde siempre igual → hace falta un **set de evaluación**.
+- Archivos: `app/agente/estado.py`, `nodos.py`, `grafo.py`.
+
+### Integración con la API
+- `POST /leads`: guarda el lead → llama al agente → guarda los resultados.
+- `try/except`: si la IA falla, el lead NO se pierde (estado `error_ia`).
+- `create_all` solo crea tablas nuevas, no modifica las existentes. Para cambiar una tabla con datos reales → **migraciones (Alembic)**. Nosotros borramos la de prueba (`DROP TABLE leads;`).
+- requirements: usar siempre `pip freeze | Out-File -Encoding ascii requirements.txt`
