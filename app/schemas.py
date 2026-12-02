@@ -31,5 +31,7 @@ class LeadRespuesta(LeadCrear):
     motivo_puntuacion: str | None = None
     email_asunto: str | None = None
     email_cuerpo: str | None = None
+    hubspot_negocio_id: str | None = None
+    comercial_asignado: str | None = None
 
     model_config = ConfigDict(from_attributes=True)

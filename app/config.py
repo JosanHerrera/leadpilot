@@ -10,7 +10,10 @@ class Configuracion(BaseSettings):
     google_api_key: str
 
     # Modelo de IA a usar (si no está en el .env, usa este por defecto)
-    llm_modelo: str = "gemini-flash-latest"
+    llm_modelo: str = "gemini-flash-lite-latest"
+
+    # Clave de servicio de HubSpot (viene de HUBSPOT_TOKEN en el .env)
+    hubspot_token: str
 
     # Le decimos dónde está el archivo de secretos
     model_config = SettingsConfigDict(env_file=".env")

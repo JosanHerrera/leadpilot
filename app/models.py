@@ -37,3 +37,9 @@ class Lead(Base):
     # Resultados del agente: email redactado (pendiente de aprobación)
     email_asunto: Mapped[str | None] = mapped_column(String(255))
     email_cuerpo: Mapped[str | None] = mapped_column(Text)
+
+    
+    # HubSpot: dónde se ha guardado este lead en el CRM
+    hubspot_contacto_id: Mapped[str | None] = mapped_column(String(50))
+    hubspot_negocio_id: Mapped[str | None] = mapped_column(String(50))
+    comercial_asignado: Mapped[str | None] = mapped_column(String(100))

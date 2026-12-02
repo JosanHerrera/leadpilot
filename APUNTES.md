@@ -132,3 +132,20 @@ Conceptos y herramientas aprendidos durante el proyecto.
 ### Mejoras detectadas (para la evaluación)
 - Si no sabe el tamaño de la empresa, solo da la tarifa de pequeña empresa.
 - La nota de un mismo lead varía (Carlos: 85 y 75).
+
+## Fase 4A — HubSpot (CRM)
+
+- **CRM**: la "agenda de ventas" de los comerciales. **Contacto** = la persona · **Negocio (deal)** = la posible venta.
+- **Pipeline**: el tablero con las fases de la venta (Prospección → Calificación → Propuesta → Negociación → Cerrado).
+- Cuenta **gratuita**; licencias GTM (comerciales) limitadas → solo 2 comerciales: Marta Gómez (sénior) y yo.
+- **Clave de servicio (Service Key)**: clave de API de HubSpot (las "apps privadas" ya no se pueden crear en cuentas nuevas). Va en el `.env` (`HUBSPOT_TOKEN`).
+- **Scopes**: permisos de la clave. Solo los necesarios: contactos, negocios (leer/escribir) y owners (leer).
+- **httpx**: librería para llamar a APIs de otros desde Python. Cabecera `Authorization: Bearer <clave>`.
+- **Lead routing**: nota ≥ 70 → Marta (sénior); resto → yo.
+- **Upsert**: crea el contacto o lo actualiza si el email ya existe (evita duplicados).
+- **Asociación**: une el negocio con su contacto (`associationTypeId: 3`).
+- Los ids de fases, pipeline y comerciales no son secretos, son códigos internos (`ver_pipeline.py`, `probar_hubspot.py`).
+- `POST /leads` → IA → HubSpot. Dos `try/except`: `error_ia` o `error_hubspot` (si falla HubSpot se conserva el análisis de la IA).
+- Guardamos `hubspot_negocio_id` para poder actualizar el negocio al aprobar el email (Fase 5).
+- Truco de Gmail: `tuemail+algo@gmail.com` llega a tu bandeja pero cuenta como otro email.
+- Invitaciones de usuarios: abrirlas en **ventana de incógnito** para no mezclar sesiones.

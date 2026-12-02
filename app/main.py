@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.agente.grafo import agente
 from app.database import Base, motor, obtener_sesion
+from app.hubspot import NOMBRES_COMERCIALES, enviar_a_hubspot
 from app.models import Lead
 from app.schemas import LeadCrear, LeadRespuesta
 
@@ -22,7 +23,7 @@ async def ciclo_de_vida(app: FastAPI):
 app = FastAPI(
     title="LeadPilot API",
     description="Agente comercial con IA para Nexora Solutions S.L. (empresa ficticia)",
-    version="0.3.0",
+    version="0.4.0",
     lifespan=ciclo_de_vida,
 )
 
@@ -33,10 +34,10 @@ def inicio():
     return {"mensaje": "LeadPilot API funcionando"}
 
 
-# Guardar un lead nuevo y analizarlo con el agente
+# Guardar un lead nuevo, analizarlo con el agente y enviarlo a HubSpot
 @app.post("/leads", response_model=LeadRespuesta, status_code=201)
 def crear_lead(datos: LeadCrear, sesion: Session = Depends(obtener_sesion)):
-    # 1. Guardamos el lead primero (así nunca se pierde, aunque falle la IA)
+    # 1. Guardamos el lead primero (así nunca se pierde, aunque falle algo)
     lead = Lead(**datos.model_dump())
     sesion.add(lead)
     sesion.commit()
@@ -56,15 +57,28 @@ def crear_lead(datos: LeadCrear, sesion: Session = Depends(obtener_sesion)):
         lead.motivo_puntuacion = nota.motivo
         lead.email_asunto = correo.asunto
         lead.email_cuerpo = correo.cuerpo
-
-        # El email está listo, pero NO se envía hasta que lo apruebe un comercial
         lead.estado = "pendiente_aprobacion"
+        sesion.commit()
     except Exception as error:
         # Si la IA falla, el lead queda guardado y marcado para revisarlo
         print(f"Error del agente con el lead {lead.id}: {error}")
         lead.estado = "error_ia"
+        sesion.commit()
+        sesion.refresh(lead)
+        return lead
 
-    # 3. Guardamos los resultados
+    # 3. Lo enviamos a HubSpot y lo asignamos al comercial adecuado
+    try:
+        envio = enviar_a_hubspot(lead)
+        lead.hubspot_contacto_id = envio["contacto_id"]
+        lead.hubspot_negocio_id = envio["negocio_id"]
+        lead.comercial_asignado = NOMBRES_COMERCIALES[envio["comercial_id"]]
+    except Exception as error:
+        # Si HubSpot falla, conservamos el análisis de la IA
+        print(f"Error de HubSpot con el lead {lead.id}: {error}")
+        lead.estado = "error_hubspot"
+
+    # 4. Guardamos los resultados
     sesion.commit()
     sesion.refresh(lead)
     return lead
