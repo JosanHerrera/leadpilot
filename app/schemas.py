@@ -29,5 +29,7 @@ class LeadRespuesta(LeadCrear):
     resumen: str | None = None
     puntuacion: int | None = None
     motivo_puntuacion: str | None = None
+    email_asunto: str | None = None
+    email_cuerpo: str | None = None
 
     model_config = ConfigDict(from_attributes=True)

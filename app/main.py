@@ -22,7 +22,7 @@ async def ciclo_de_vida(app: FastAPI):
 app = FastAPI(
     title="LeadPilot API",
     description="Agente comercial con IA para Nexora Solutions S.L. (empresa ficticia)",
-    version="0.2.0",
+    version="0.3.0",
     lifespan=ciclo_de_vida,
 )
 
@@ -41,11 +41,12 @@ def crear_lead(datos: LeadCrear, sesion: Session = Depends(obtener_sesion)):
     sesion.add(lead)
     sesion.commit()
 
-    # 2. El agente lo analiza: enrichment + scoring
+    # 2. El agente lo analiza: enrichment + scoring + RAG + email
     try:
         resultado = agente.invoke(datos.model_dump())
         info = resultado["enriquecimiento"]
         nota = resultado["puntuacion"]
+        correo = resultado["email_redactado"]
 
         lead.sector = info.sector
         lead.tamano_estimado = info.tamano_estimado
@@ -53,7 +54,11 @@ def crear_lead(datos: LeadCrear, sesion: Session = Depends(obtener_sesion)):
         lead.resumen = info.resumen
         lead.puntuacion = nota.puntuacion
         lead.motivo_puntuacion = nota.motivo
-        lead.estado = "puntuado"
+        lead.email_asunto = correo.asunto
+        lead.email_cuerpo = correo.cuerpo
+
+        # El email está listo, pero NO se envía hasta que lo apruebe un comercial
+        lead.estado = "pendiente_aprobacion"
     except Exception as error:
         # Si la IA falla, el lead queda guardado y marcado para revisarlo
         print(f"Error del agente con el lead {lead.id}: {error}")

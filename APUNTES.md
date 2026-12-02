@@ -106,3 +106,29 @@ Conceptos y herramientas aprendidos durante el proyecto.
 - `try/except`: si la IA falla, el lead NO se pierde (estado `error_ia`).
 - `create_all` solo crea tablas nuevas, no modifica las existentes. Para cambiar una tabla con datos reales → **migraciones (Alembic)**. Nosotros borramos la de prueba (`DROP TABLE leads;`).
 - requirements: usar siempre `pip freeze | Out-File -Encoding ascii requirements.txt`
+
+## Fase 3 — RAG del catálogo + email
+
+### RAG con ChromaDB
+- **RAG**: buscar información en nuestros documentos y dársela a la IA para que no invente.
+- **ChromaDB**: base de datos vectorial. Guarda textos como **embeddings** (números) para buscar **por significado**.
+- No tiene programa visual tipo pgAdmin: se comprueba **haciendo búsquedas de prueba**.
+- **Embeddings de Gemini** (`gemini-embedding-001`): gratis con la misma clave.
+- **Chunks**: el catálogo se trocea por cada sección `##` (6 trozos). Cada trozo lleva un **metadato** (nombre del servicio).
+- La carpeta `chroma_db/` NO se sube a GitHub: se regenera con `python indexar_catalogo.py`.
+- `app/rag.py`: único archivo que sabe del RAG (se podría cambiar a pgvector sin tocar el resto).
+- Ejemplo: "llevar ordenadores a internet" → encuentra "Migración a la nube".
+
+### Nodos nuevos
+- `buscar_catalogo`: busca en ChromaDB (**un nodo no tiene por qué usar IA**). Añade siempre "Condiciones generales".
+- `redactar_email`: el tipo de email **depende de la nota** (≥ 40 recomienda servicio y precios; < 40 pide más detalles).
+- Norma "usa SOLO el catálogo" → evita **alucinaciones** (inventar precios).
+- Diagrama: enriquecer → puntuar → buscar_catalogo → redactar_email.
+
+### Human In The Loop (preparado)
+- El email se guarda con estado `pendiente_aprobacion`: la IA NUNCA escribe a un cliente sin que lo apruebe un comercial.
+- `\n` = salto de línea dentro de un texto JSON.
+
+### Mejoras detectadas (para la evaluación)
+- Si no sabe el tamaño de la empresa, solo da la tarifa de pequeña empresa.
+- La nota de un mismo lead varía (Carlos: 85 y 75).

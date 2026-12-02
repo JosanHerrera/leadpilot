@@ -33,3 +33,7 @@ class Lead(Base):
     # Resultados del agente: scoring
     puntuacion: Mapped[int | None] = mapped_column(Integer)
     motivo_puntuacion: Mapped[str | None] = mapped_column(Text)
+    
+    # Resultados del agente: email redactado (pendiente de aprobación)
+    email_asunto: Mapped[str | None] = mapped_column(String(255))
+    email_cuerpo: Mapped[str | None] = mapped_column(Text)

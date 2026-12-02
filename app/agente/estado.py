@@ -20,6 +20,13 @@ class Puntuacion(BaseModel):
     motivo: str = Field(description="Explicación breve de la nota")
 
 
+class EmailRedactado(BaseModel):
+    """Email de respuesta al cliente, pendiente de que lo apruebe un comercial."""
+
+    asunto: str = Field(description="Asunto del email, corto y claro")
+    cuerpo: str = Field(description="Texto completo del email, con saludo y despedida")
+
+
 class EstadoLead(TypedDict, total=False):
     """Datos que viajan por el agente. Cada paso lee y añade información."""
 
@@ -32,3 +39,5 @@ class EstadoLead(TypedDict, total=False):
     # Resultados que añaden los pasos
     enriquecimiento: Enriquecimiento
     puntuacion: Puntuacion
+    servicios_relevantes: str
+    email_redactado: EmailRedactado
