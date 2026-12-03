@@ -8,6 +8,8 @@ URL_API = "https://api.hubapi.com"
 # Identificadores de NUESTRO HubSpot (no son secretos, solo códigos internos)
 PIPELINE_VENTAS = "default"
 FASE_PROSPECCION = "6562412775"
+FASE_CALIFICACION = "6562412776"
+FASE_CERRADO_PERDIDO = "6562412780"
 COMERCIAL_SENIOR = "41843170"      # Marta Gómez
 COMERCIAL_GENERAL = "105970003"    # Jose Antonio Herrera Soto
 NOTA_LEAD_CALIENTE = 70
@@ -106,3 +108,14 @@ def enviar_a_hubspot(lead) -> dict:
     contacto_id = crear_o_actualizar_contacto(lead, comercial_id)
     negocio_id = crear_negocio(lead, contacto_id, comercial_id)
     return {"contacto_id": contacto_id, "negocio_id": negocio_id, "comercial_id": comercial_id}
+
+
+def mover_negocio(negocio_id: str, fase: str) -> None:
+    """Cambia la fase (columna) de un negocio en HubSpot."""
+    respuesta = httpx.patch(
+        f"{URL_API}/crm/v3/objects/deals/{negocio_id}",
+        headers=_cabeceras(),
+        json={"properties": {"dealstage": fase}},
+        timeout=30,
+    )
+    _comprobar(respuesta)

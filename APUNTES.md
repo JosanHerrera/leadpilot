@@ -192,3 +192,25 @@ Conceptos y herramientas aprendidos durante el proyecto.
   - `409` conflicto: solo se puede tocar un lead pendiente → evita aprobar dos veces (doble clic) o editar un email ya aprobado.
 - `EmailEditar`: el comercial solo puede cambiar asunto y cuerpo, nunca nota, estado ni comercial.
 - El panel hablará con la API (no con la base de datos): la lógica vive en un solo sitio.
+
+### Panel comercial (5B) — Streamlit
+- `panel/panel.py`: el comercial ve contadores, la lista de pendientes ordenada por nota y el email editable.
+- El panel NO toca la base de datos: llama a la API con `httpx`.
+- `API_URL` con `os.getenv`: la dirección de la API se cambia sin tocar código (útil en Docker).
+- "Aprobar" guarda antes los cambios sin guardar → no se pierde la corrección del comercial.
+- `st.session_state`: memoria de Streamlit entre recargas (para mostrar el aviso tras pulsar un botón).
+- `.streamlit/config.toml`: colores de la marca Nexora.
+- Se arranca con `streamlit run panel/panel.py` → http://localhost:8501
+- Terminales a la vez: API + panel + una libre para comandos.
+
+### Envío de emails + HubSpot (5C)
+- **SMTP**: el "idioma" estándar para enviar emails. Python lo trae de serie (`smtplib` + `email`).
+- **Mailtrap (Sandbox)**: buzón de pruebas gratuito (50 emails/mes, sin tarjeta). Atrapa los emails: nunca llegan a nadie.
+  - Host `sandbox.smtp.mailtrap.io`, puerto 2525. Credenciales en el `.env`.
+- `app/correo.py`: EmailMessage (sobre y carta) → SMTP (oficina) → `starttls` (cifrado) → `login` → `send_message`.
+- `config.py` es estricto: si el `.env` tiene variables que no conoce, da error → hay que declararlas.
+- **Aprobar**: 1) envía el email; si falla → `502` y el lead sigue pendiente. 2) marca "aprobado". 3) mueve el negocio a **Calificación** en HubSpot.
+- **Descartar**: no envía nada y mueve el negocio a **Cerrado perdido**.
+- Orden importante: primero enviar, luego marcar como aprobado. Si falla HubSpot después, no se deshace (el email ya salió).
+- `502`: falló un servicio externo.
+- `mover_negocio`: PATCH a HubSpot para cambiar la fase (`dealstage`).

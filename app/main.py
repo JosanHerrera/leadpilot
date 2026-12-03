@@ -6,8 +6,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.agente.grafo import agente
+from app.correo import enviar_email
 from app.database import Base, motor, obtener_sesion
-from app.hubspot import NOMBRES_COMERCIALES, enviar_a_hubspot
+from app.hubspot import FASE_CALIFICACION, FASE_CERRADO_PERDIDO, NOMBRES_COMERCIALES, enviar_a_hubspot, mover_negocio
 from app.models import Lead
 from app.schemas import EmailEditar, LeadCrear, LeadRespuesta
 
@@ -130,24 +131,45 @@ def editar_email(lead_id: int, datos: EmailEditar, sesion: Session = Depends(obt
     return lead
 
 
-# El comercial aprueba el email (Human In The Loop)
+# El comercial aprueba el email (Human In The Loop): se envía y se avisa a HubSpot
 @app.post("/leads/{lead_id}/aprobar", response_model=LeadRespuesta)
 def aprobar_lead(lead_id: int, sesion: Session = Depends(obtener_sesion)):
     lead = buscar_lead(lead_id, sesion)
     exigir_pendiente(lead)
-    # En el paso 5C, aquí se enviará el email y se avisará a HubSpot
+
+    # 1. Enviamos el email. Si falla, el lead sigue pendiente para reintentarlo.
+    try:
+        enviar_email(lead.email, lead.nombre, lead.email_asunto, lead.email_cuerpo)
+    except Exception as error:
+        raise HTTPException(status_code=502, detail=f"No se pudo enviar el email: {error}")
+
     lead.estado = "aprobado"
     sesion.commit()
+
+    # 2. Movemos el negocio a "Calificación" en HubSpot (si falla, el email ya salió: solo avisamos)
+    if lead.hubspot_negocio_id:
+        try:
+            mover_negocio(lead.hubspot_negocio_id, FASE_CALIFICACION)
+        except Exception as error:
+            print(f"No se pudo mover el negocio en HubSpot del lead {lead.id}: {error}")
+
     sesion.refresh(lead)
     return lead
 
 
-# El comercial descarta el lead (spam, no encaja…)
+# El comercial descarta el lead: no se envía nada y el negocio pasa a "Cerrado perdido"
 @app.post("/leads/{lead_id}/descartar", response_model=LeadRespuesta)
 def descartar_lead(lead_id: int, sesion: Session = Depends(obtener_sesion)):
     lead = buscar_lead(lead_id, sesion)
     exigir_pendiente(lead)
     lead.estado = "descartado"
     sesion.commit()
+
+    if lead.hubspot_negocio_id:
+        try:
+            mover_negocio(lead.hubspot_negocio_id, FASE_CERRADO_PERDIDO)
+        except Exception as error:
+            print(f"No se pudo mover el negocio en HubSpot del lead {lead.id}: {error}")
+
     sesion.refresh(lead)
     return lead

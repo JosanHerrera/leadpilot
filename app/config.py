@@ -3,17 +3,22 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Configuracion(BaseSettings):
-    # Dirección de la base de datos (viene de DATABASE_URL en el .env)
+    # Base de datos
     database_url: str
 
-    # Clave de Gemini (viene de GOOGLE_API_KEY en el .env)
+    # IA (Gemini)
     google_api_key: str
-
-    # Modelo de IA a usar (si no está en el .env, usa este por defecto)
     llm_modelo: str = "gemini-flash-lite-latest"
 
-    # Clave de servicio de HubSpot (viene de HUBSPOT_TOKEN en el .env)
+    # CRM (HubSpot)
     hubspot_token: str
+
+    # Envío de emails (Mailtrap en pruebas; en una empresa real, su servidor de correo)
+    smtp_host: str
+    smtp_puerto: int = 2525
+    smtp_usuario: str
+    smtp_contrasena: str
+    email_remitente: str = "comercial@nexorasolutions.es"
 
     # Le decimos dónde está el archivo de secretos
     model_config = SettingsConfigDict(env_file=".env")
