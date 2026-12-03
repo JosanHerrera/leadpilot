@@ -176,3 +176,19 @@ Conceptos y herramientas aprendidos durante el proyecto.
 ### Errores aprendidos
 - El **traductor del navegador** cambia nombres de datos en pantalla (`email` → "correo electrónico"). Desactivarlo en localhost.
 - Si n8n devuelve datos de otro lead → revisar el **método** (GET lista, POST crea).
+
+## Fase 5 — Panel + aprobación humana
+
+### Human In The Loop
+- "Una persona en el circuito": la IA prepara, la persona decide antes de que algo llegue al cliente.
+- Estados: `pendiente_aprobacion` → `aprobado` o `descartado`.
+
+### Endpoints nuevos (5A)
+- `GET /leads/{id}` ver uno · `PATCH /leads/{id}/email` corregir · `POST /leads/{id}/aprobar` · `POST /leads/{id}/descartar`.
+- **Parámetro de ruta** `{id}`: parte de la dirección que cambia (`/leads/3`).
+- **PATCH**: modificar una parte de algo que ya existe.
+- **HTTPException**: responder con un error a propósito.
+  - `404` el lead no existe.
+  - `409` conflicto: solo se puede tocar un lead pendiente → evita aprobar dos veces (doble clic) o editar un email ya aprobado.
+- `EmailEditar`: el comercial solo puede cambiar asunto y cuerpo, nunca nota, estado ni comercial.
+- El panel hablará con la API (no con la base de datos): la lógica vive en un solo sitio.

@@ -1,7 +1,7 @@
 # Punto de entrada de la API de LeadPilot
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -9,7 +9,7 @@ from app.agente.grafo import agente
 from app.database import Base, motor, obtener_sesion
 from app.hubspot import NOMBRES_COMERCIALES, enviar_a_hubspot
 from app.models import Lead
-from app.schemas import LeadCrear, LeadRespuesta
+from app.schemas import EmailEditar, LeadCrear, LeadRespuesta
 
 
 @asynccontextmanager
@@ -23,10 +23,31 @@ async def ciclo_de_vida(app: FastAPI):
 app = FastAPI(
     title="LeadPilot API",
     description="Agente comercial con IA para Nexora Solutions S.L. (empresa ficticia)",
-    version="0.4.0",
+    version="0.5.0",
     lifespan=ciclo_de_vida,
 )
 
+
+# ---------- Funciones de ayuda ----------
+
+def buscar_lead(lead_id: int, sesion: Session) -> Lead:
+    """Busca un lead por su id. Si no existe, responde 404."""
+    lead = sesion.get(Lead, lead_id)
+    if lead is None:
+        raise HTTPException(status_code=404, detail=f"No existe el lead {lead_id}")
+    return lead
+
+
+def exigir_pendiente(lead: Lead) -> None:
+    """Solo se puede editar, aprobar o descartar un lead pendiente de aprobación."""
+    if lead.estado != "pendiente_aprobacion":
+        raise HTTPException(
+            status_code=409,
+            detail=f"El lead {lead.id} está en estado '{lead.estado}' y ya no se puede cambiar",
+        )
+
+
+# ---------- Endpoints ----------
 
 # Comprobar que la API está viva (health check)
 @app.get("/")
@@ -89,3 +110,44 @@ def crear_lead(datos: LeadCrear, sesion: Session = Depends(obtener_sesion)):
 def listar_leads(sesion: Session = Depends(obtener_sesion)):
     consulta = select(Lead).order_by(Lead.fecha_creacion.desc())
     return sesion.scalars(consulta).all()
+
+
+# Ver un lead concreto
+@app.get("/leads/{lead_id}", response_model=LeadRespuesta)
+def ver_lead(lead_id: int, sesion: Session = Depends(obtener_sesion)):
+    return buscar_lead(lead_id, sesion)
+
+
+# El comercial corrige el email antes de aprobarlo
+@app.patch("/leads/{lead_id}/email", response_model=LeadRespuesta)
+def editar_email(lead_id: int, datos: EmailEditar, sesion: Session = Depends(obtener_sesion)):
+    lead = buscar_lead(lead_id, sesion)
+    exigir_pendiente(lead)
+    lead.email_asunto = datos.asunto
+    lead.email_cuerpo = datos.cuerpo
+    sesion.commit()
+    sesion.refresh(lead)
+    return lead
+
+
+# El comercial aprueba el email (Human In The Loop)
+@app.post("/leads/{lead_id}/aprobar", response_model=LeadRespuesta)
+def aprobar_lead(lead_id: int, sesion: Session = Depends(obtener_sesion)):
+    lead = buscar_lead(lead_id, sesion)
+    exigir_pendiente(lead)
+    # En el paso 5C, aquí se enviará el email y se avisará a HubSpot
+    lead.estado = "aprobado"
+    sesion.commit()
+    sesion.refresh(lead)
+    return lead
+
+
+# El comercial descarta el lead (spam, no encaja…)
+@app.post("/leads/{lead_id}/descartar", response_model=LeadRespuesta)
+def descartar_lead(lead_id: int, sesion: Session = Depends(obtener_sesion)):
+    lead = buscar_lead(lead_id, sesion)
+    exigir_pendiente(lead)
+    lead.estado = "descartado"
+    sesion.commit()
+    sesion.refresh(lead)
+    return lead

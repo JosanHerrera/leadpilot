@@ -35,3 +35,11 @@ class LeadRespuesta(LeadCrear):
     comercial_asignado: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
+
+    
+
+class EmailEditar(BaseModel):
+    """Datos que manda el comercial al corregir el email antes de aprobarlo."""
+
+    asunto: str = Field(min_length=3, max_length=255)
+    cuerpo: str = Field(min_length=20)
