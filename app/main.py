@@ -2,7 +2,7 @@
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
 from langchain_core.callbacks import get_usage_metadata_callback
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.agente.grafo import agente
 from app.config import config
 from app.correo import enviar_email
-from app.database import Base, motor, obtener_sesion
+from app.database import Base, SesionLocal, motor, obtener_sesion
 from app.hubspot import FASE_CALIFICACION, FASE_CERRADO_PERDIDO, NOMBRES_COMERCIALES, enviar_a_hubspot, mover_negocio
 from app.models import Lead
 from app.schemas import EmailEditar, LeadCrear, LeadRespuesta
@@ -27,7 +27,7 @@ async def ciclo_de_vida(app: FastAPI):
 app = FastAPI(
     title="LeadPilot API",
     description="Agente comercial con IA para Nexora Solutions S.L. (empresa ficticia)",
-    version="0.5.0",
+    version="0.5.1",
     lifespan=ciclo_de_vida,
 )
 
@@ -64,6 +64,58 @@ def registrar_coste(lead: Lead, uso: dict) -> None:
     )
 
 
+def procesar_lead(lead_id: int) -> None:
+    """Trabajo en segundo plano: IA + HubSpot. Abre su propia sesión con la base de datos."""
+    with SesionLocal() as sesion:
+        lead = sesion.get(Lead, lead_id)
+        if lead is None:
+            return
+
+        datos = {"nombre": lead.nombre, "email": lead.email, "empresa": lead.empresa, "mensaje": lead.mensaje}
+
+        # 1. El agente lo analiza: enrichment + scoring + RAG + email
+        try:
+            cronometro = time.perf_counter()
+            with get_usage_metadata_callback() as contador:  # cuenta los tokens de todas las llamadas
+                resultado = agente.invoke(datos)
+            lead.duracion_ia_seg = round(time.perf_counter() - cronometro, 1)
+            registrar_coste(lead, contador.usage_metadata)
+
+            info = resultado["enriquecimiento"]
+            nota = resultado["puntuacion"]
+            correo = resultado["email_redactado"]
+
+            lead.sector = info.sector
+            lead.tamano_estimado = info.tamano_estimado
+            lead.necesidad = info.necesidad
+            lead.resumen = info.resumen
+            lead.puntuacion = nota.puntuacion
+            lead.motivo_puntuacion = nota.motivo
+            lead.email_asunto = correo.asunto
+            lead.email_cuerpo = correo.cuerpo
+            lead.estado = "pendiente_aprobacion"
+            sesion.commit()
+        except Exception as error:
+            # Si la IA falla, el lead queda guardado y marcado para revisarlo
+            print(f"Error del agente con el lead {lead.id}: {error}")
+            lead.estado = "error_ia"
+            sesion.commit()
+            return
+
+        # 2. Lo enviamos a HubSpot y lo asignamos al comercial adecuado
+        try:
+            envio = enviar_a_hubspot(lead)
+            lead.hubspot_contacto_id = envio["contacto_id"]
+            lead.hubspot_negocio_id = envio["negocio_id"]
+            lead.comercial_asignado = NOMBRES_COMERCIALES[envio["comercial_id"]]
+        except Exception as error:
+            # Si HubSpot falla, conservamos el análisis de la IA
+            print(f"Error de HubSpot con el lead {lead.id}: {error}")
+            lead.estado = "error_hubspot"
+
+        sesion.commit()
+
+
 # ---------- Endpoints ----------
 
 # Comprobar que la API está viva (health check)
@@ -72,58 +124,16 @@ def inicio():
     return {"mensaje": "LeadPilot API funcionando"}
 
 
-# Guardar un lead nuevo, analizarlo con el agente y enviarlo a HubSpot
-@app.post("/leads", response_model=LeadRespuesta, status_code=201)
-def crear_lead(datos: LeadCrear, sesion: Session = Depends(obtener_sesion)):
-    # 1. Guardamos el lead primero (así nunca se pierde, aunque falle algo)
-    lead = Lead(**datos.model_dump())
+# Recibir un lead: se guarda y se responde AL INSTANTE; la IA trabaja después en segundo plano
+@app.post("/leads", response_model=LeadRespuesta, status_code=202)
+def crear_lead(datos: LeadCrear, tareas: BackgroundTasks, sesion: Session = Depends(obtener_sesion)):
+    lead = Lead(**datos.model_dump(), estado="procesando")
     sesion.add(lead)
     sesion.commit()
-
-    # 2. El agente lo analiza: enrichment + scoring + RAG + email
-    try:
-        cronometro = time.perf_counter()
-        with get_usage_metadata_callback() as contador:  # cuenta los tokens de todas las llamadas
-            resultado = agente.invoke(datos.model_dump())
-        lead.duracion_ia_seg = round(time.perf_counter() - cronometro, 1)
-        registrar_coste(lead, contador.usage_metadata)
-
-        info = resultado["enriquecimiento"]
-        nota = resultado["puntuacion"]
-        correo = resultado["email_redactado"]
-
-        lead.sector = info.sector
-        lead.tamano_estimado = info.tamano_estimado
-        lead.necesidad = info.necesidad
-        lead.resumen = info.resumen
-        lead.puntuacion = nota.puntuacion
-        lead.motivo_puntuacion = nota.motivo
-        lead.email_asunto = correo.asunto
-        lead.email_cuerpo = correo.cuerpo
-        lead.estado = "pendiente_aprobacion"
-        sesion.commit()
-    except Exception as error:
-        # Si la IA falla, el lead queda guardado y marcado para revisarlo
-        print(f"Error del agente con el lead {lead.id}: {error}")
-        lead.estado = "error_ia"
-        sesion.commit()
-        sesion.refresh(lead)
-        return lead
-
-    # 3. Lo enviamos a HubSpot y lo asignamos al comercial adecuado
-    try:
-        envio = enviar_a_hubspot(lead)
-        lead.hubspot_contacto_id = envio["contacto_id"]
-        lead.hubspot_negocio_id = envio["negocio_id"]
-        lead.comercial_asignado = NOMBRES_COMERCIALES[envio["comercial_id"]]
-    except Exception as error:
-        # Si HubSpot falla, conservamos el análisis de la IA
-        print(f"Error de HubSpot con el lead {lead.id}: {error}")
-        lead.estado = "error_hubspot"
-
-    # 4. Guardamos los resultados
-    sesion.commit()
     sesion.refresh(lead)
+
+    # "Cuando hayas respondido, procesa este lead"
+    tareas.add_task(procesar_lead, lead.id)
     return lead
 
 
@@ -193,4 +203,22 @@ def descartar_lead(lead_id: int, sesion: Session = Depends(obtener_sesion)):
             print(f"No se pudo mover el negocio en HubSpot del lead {lead.id}: {error}")
 
     sesion.refresh(lead)
+    return lead
+
+
+
+
+# Reintentar un lead que falló (la IA saturada, HubSpot caído…): se vuelve a procesar en segundo plano
+@app.post("/leads/{lead_id}/reintentar", response_model=LeadRespuesta, status_code=202)
+def reintentar_lead(lead_id: int, tareas: BackgroundTasks, sesion: Session = Depends(obtener_sesion)):
+    lead = buscar_lead(lead_id, sesion)
+    if lead.estado not in ("error_ia", "error_hubspot"):
+        raise HTTPException(
+            status_code=409,
+            detail=f"El lead {lead.id} está en estado '{lead.estado}': solo se reintentan leads con error",
+        )
+    lead.estado = "procesando"
+    sesion.commit()
+    sesion.refresh(lead)
+    tareas.add_task(procesar_lead, lead.id)
     return lead

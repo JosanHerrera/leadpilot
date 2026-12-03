@@ -71,6 +71,28 @@ aprobados = [l for l in leads if l["estado"] == "aprobado"]
 descartados = [l for l in leads if l["estado"] == "descartado"]
 con_nota = [l["puntuacion"] for l in leads if l["puntuacion"] is not None]
 
+procesando = [l for l in leads if l["estado"] == "procesando"]
+con_error = [l for l in leads if l["estado"] in ("error_ia", "error_hubspot")]
+
+if procesando:
+    aviso_col, boton_col = st.columns([4, 1])
+    aviso_col.info(f"🔄 La IA está analizando {len(procesando)} lead(s) nuevo(s). Aparecerán en unos segundos.")
+    if boton_col.button("Actualizar", use_container_width=True):
+        st.rerun()
+
+if con_error:
+    st.warning(f"⚠️ {len(con_error)} lead(s) no se pudieron procesar (la IA o HubSpot no respondieron). Puede reintentarlo.")
+    for lead_error in con_error:
+        e1, e2 = st.columns([4, 1])
+        e1.write(f"**{lead_error['nombre']}** · {lead_error['empresa']} — estado `{lead_error['estado']}`")
+        if e2.button("🔁 Reintentar", key=f"reintentar_{lead_error['id']}", use_container_width=True):
+            try:
+                accion(lead_error["id"], "reintentar")
+                st.session_state["aviso"] = f"Reintentando el lead de {lead_error['nombre']}. Aparecerá en unos segundos."
+                st.rerun()
+            except httpx.HTTPError as error:
+                st.error(f"No se pudo reintentar: {error}")
+
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Pendientes de revisar", len(pendientes))
 c2.metric("Aprobados", len(aprobados))

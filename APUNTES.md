@@ -224,3 +224,13 @@ Conceptos y herramientas aprendidos durante el proyecto.
 - `ALTER TABLE ... ADD COLUMN`: añadir columnas SIN borrar los datos (lo que automatiza Alembic).
 - Panel: `st.expander` (bloque plegable), `st.metric`, `st.bar_chart`.
 - Tasa de respuesta = aprobados / (aprobados + descartados).
+
+### Procesamiento en segundo plano + reintentos
+- Antes: el formulario esperaba ~18 s a la IA. Ahora responde al instante.
+- **BackgroundTasks** (FastAPI): "después de responder, haz esto". Como el camarero que toma nota y se va mientras cocina trabaja.
+- `POST /leads` → guarda con estado `procesando` y responde **202 Accepted** ("recibido, lo estoy procesando").
+- `procesar_lead`: IA + HubSpot en segundo plano, con su **propia sesión** de base de datos (la de la petición se cierra al responder).
+- Estados: procesando → pendiente_aprobacion → aprobado / descartado · o error_ia / error_hubspot.
+- `POST /leads/{id}/reintentar`: solo para leads con error (si no, 409). Reutiliza `procesar_lead`.
+- Panel: aviso 🔄 de leads en proceso con botón Actualizar (`st.rerun()`), y aviso ⚠️ de errores con botón 🔁 Reintentar (`key` única por botón).
+- Probado con un 503 real de Google: el lead no se perdió y se recuperó con Reintentar.
