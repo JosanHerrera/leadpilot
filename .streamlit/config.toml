@@ -1,0 +1,8 @@
+# Colores del panel de LeadPilot (marca Nexora)
+[theme]
+base = "light"
+primaryColor = "#1FA89A"
+backgroundColor = "#F1F3F7"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1A1D29"
+font = "sans serif"
