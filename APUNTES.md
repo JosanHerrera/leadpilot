@@ -214,3 +214,13 @@ Conceptos y herramientas aprendidos durante el proyecto.
 - Orden importante: primero enviar, luego marcar como aprobado. Si falla HubSpot después, no se deshace (el email ya salió).
 - `502`: falló un servicio externo.
 - `mover_negocio`: PATCH a HubSpot para cambiar la fase (`dealstage`).
+
+### Métricas (5D)
+- **Tokens**: trocitos de texto (~¾ de palabra). La IA cobra por millón de tokens de entrada y de salida (la salida es más cara).
+- `get_usage_metadata_callback()` (LangChain): "contador" que suma los tokens de todas las llamadas del agente sin tocar los nodos.
+- `time.perf_counter()`: cronómetro para medir lo que tarda la IA.
+- Precios en `config.py` → se cambian sin tocar código.
+- Resultado real: ~1.330 tokens por lead → **0,00077 $ por lead (0,77 $ por 1.000 leads)**, ~18 s. Coste real: 0 € (nivel gratuito).
+- `ALTER TABLE ... ADD COLUMN`: añadir columnas SIN borrar los datos (lo que automatiza Alembic).
+- Panel: `st.expander` (bloque plegable), `st.metric`, `st.bar_chart`.
+- Tasa de respuesta = aprobados / (aprobados + descartados).

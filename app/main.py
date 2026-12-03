@@ -1,11 +1,14 @@
 # Punto de entrada de la API de LeadPilot
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException
+from langchain_core.callbacks import get_usage_metadata_callback
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.agente.grafo import agente
+from app.config import config
 from app.correo import enviar_email
 from app.database import Base, motor, obtener_sesion
 from app.hubspot import FASE_CALIFICACION, FASE_CERRADO_PERDIDO, NOMBRES_COMERCIALES, enviar_a_hubspot, mover_negocio
@@ -48,6 +51,19 @@ def exigir_pendiente(lead: Lead) -> None:
         )
 
 
+def registrar_coste(lead: Lead, uso: dict) -> None:
+    """Suma los tokens de todas las llamadas a la IA y calcula cuánto costarían."""
+    entrada = sum(modelo.get("input_tokens", 0) for modelo in uso.values())
+    salida = sum(modelo.get("output_tokens", 0) for modelo in uso.values())
+    lead.tokens_entrada = entrada
+    lead.tokens_salida = salida
+    lead.coste_ia_usd = round(
+        entrada * config.precio_entrada_usd_millon / 1_000_000
+        + salida * config.precio_salida_usd_millon / 1_000_000,
+        6,
+    )
+
+
 # ---------- Endpoints ----------
 
 # Comprobar que la API está viva (health check)
@@ -66,7 +82,12 @@ def crear_lead(datos: LeadCrear, sesion: Session = Depends(obtener_sesion)):
 
     # 2. El agente lo analiza: enrichment + scoring + RAG + email
     try:
-        resultado = agente.invoke(datos.model_dump())
+        cronometro = time.perf_counter()
+        with get_usage_metadata_callback() as contador:  # cuenta los tokens de todas las llamadas
+            resultado = agente.invoke(datos.model_dump())
+        lead.duracion_ia_seg = round(time.perf_counter() - cronometro, 1)
+        registrar_coste(lead, contador.usage_metadata)
+
         info = resultado["enriquecimiento"]
         nota = resultado["puntuacion"]
         correo = resultado["email_redactado"]

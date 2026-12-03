@@ -9,6 +9,11 @@ class Configuracion(BaseSettings):
     # IA (Gemini)
     google_api_key: str
     llm_modelo: str = "gemini-flash-lite-latest"
+    
+        # Precio de la IA en el plan de pago (dólares por cada millón de tokens).
+    # Usamos el nivel gratuito, pero así calculamos cuánto costaría.
+    precio_entrada_usd_millon: float = 0.25
+    precio_salida_usd_millon: float = 1.50
 
     # CRM (HubSpot)
     hubspot_token: str

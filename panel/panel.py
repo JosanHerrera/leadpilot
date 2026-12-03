@@ -77,6 +77,40 @@ c2.metric("Aprobados", len(aprobados))
 c3.metric("Descartados", len(descartados))
 c4.metric("Nota media", round(sum(con_nota) / len(con_nota)) if con_nota else "—")
 
+# ---------- Métricas: conversión y coste de la IA ----------
+
+with st.expander("📊 Métricas: conversión y coste de la IA"):
+    decididos = len(aprobados) + len(descartados)
+    tasa_respuesta = round(100 * len(aprobados) / decididos) if decididos else 0
+    calientes = [l for l in leads if (l["puntuacion"] or 0) >= 70]
+
+    con_coste = [l for l in leads if l.get("coste_ia_usd") is not None]
+    coste_medio = sum(l["coste_ia_usd"] for l in con_coste) / len(con_coste) if con_coste else 0
+    tiempos = [l["duracion_ia_seg"] for l in leads if l.get("duracion_ia_seg")]
+    tiempo_medio = sum(tiempos) / len(tiempos) if tiempos else 0
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Leads recibidos", len(leads))
+    m2.metric("Leads calientes (≥ 70)", len(calientes))
+    m3.metric("Tasa de respuesta", f"{tasa_respuesta} %", help="Aprobados sobre el total de leads ya revisados")
+    m4.metric("Tiempo medio de la IA", f"{tiempo_medio:.1f} s")
+
+    k1, k2 = st.columns(2)
+    k1.metric("Coste de IA por lead", f"{coste_medio:.5f} $")
+    k2.metric("Coste estimado por cada 1.000 leads", f"{coste_medio * 1000:.2f} $")
+    st.caption(
+        "Coste estimado con los precios del plan de pago de Gemini Flash-Lite. "
+        "El proyecto usa el nivel gratuito, así que el coste real es 0 €."
+    )
+
+    # Leads por comercial (gráfico de barras)
+    por_comercial = {}
+    for l in leads:
+        nombre = l["comercial_asignado"] or "Sin asignar"
+        por_comercial[nombre] = por_comercial.get(nombre, 0) + 1
+    st.markdown("**Leads por comercial**")
+    st.bar_chart(por_comercial, color="#1FA89A")
+
 st.divider()
 
 

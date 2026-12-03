@@ -1,7 +1,7 @@
 # Modelos: las tablas de la base de datos, escritas en Python
 from datetime import datetime
 
-from sqlalchemy import DateTime, Integer, String, Text, func
+from sqlalchemy import DateTime, Float, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -43,3 +43,10 @@ class Lead(Base):
     hubspot_contacto_id: Mapped[str | None] = mapped_column(String(50))
     hubspot_negocio_id: Mapped[str | None] = mapped_column(String(50))
     comercial_asignado: Mapped[str | None] = mapped_column(String(100))
+
+    
+    # Coste y tiempo de la IA para este lead
+    tokens_entrada: Mapped[int | None] = mapped_column(Integer)
+    tokens_salida: Mapped[int | None] = mapped_column(Integer)
+    coste_ia_usd: Mapped[float | None] = mapped_column(Float)
+    duracion_ia_seg: Mapped[float | None] = mapped_column(Float)

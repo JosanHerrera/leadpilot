@@ -33,6 +33,10 @@ class LeadRespuesta(LeadCrear):
     email_cuerpo: str | None = None
     hubspot_negocio_id: str | None = None
     comercial_asignado: str | None = None
+    tokens_entrada: int | None = None
+    tokens_salida: int | None = None
+    coste_ia_usd: float | None = None
+    duracion_ia_seg: float | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
