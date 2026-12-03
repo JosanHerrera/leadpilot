@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contacto | Nexora Solutions</title>
+  <meta name="description" content="Solicite información sobre desarrollo de software, migración a la nube y automatización con IA.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===== Colores y medidas de la marca Nexora ===== */
+    :root {
+      --ultramar: #1C2B6E;
+      --ultramar-oscuro: #131E52;
+      --turquesa: #1FA89A;
+      --turquesa-oscuro: #158478;
+      --niebla: #F1F3F7;
+      --tinta: #1A1D29;
+      --gris: #5B6275;
+      --borde: #D5D9E3;
+      --error: #B3261E;
+      --blanco: #FFFFFF;
+      --radio: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      color: var(--tinta);
+      background: var(--niebla);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .pagina {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      min-height: 100vh;
+    }
+
+    /* ===== Panel de marca (izquierda) ===== */
+    .marca {
+      position: relative;
+      overflow: hidden;
+      background: var(--ultramar);
+      color: var(--blanco);
+      padding: 48px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 48px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo svg { width: 34px; height: 34px; }
+
+    .marca-texto { position: relative; z-index: 1; max-width: 30rem; }
+
+    .marca h1 {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-weight: 700;
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      margin-bottom: 20px;
+    }
+
+    .marca p {
+      font-size: 1.08rem;
+      color: rgba(255, 255, 255, 0.82);
+      max-width: 28rem;
+    }
+
+    .servicios {
+      list-style: none;
+      margin-top: 32px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .servicios li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+    }
+
+    .servicios li::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--turquesa);
+      box-shadow: 0 0 0 4px rgba(31, 168, 154, 0.25);
+      flex-shrink: 0;
+    }
+
+    .garantia {
+      position: relative;
+      z-index: 1;
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.75);
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      padding-top: 20px;
+    }
+
+    .garantia strong { color: var(--blanco); }
+
+    /* Red de puntos que se conectan (la animación de la marca) */
+    .red {
+      position: absolute;
+      right: -60px;
+      bottom: 90px;
+      width: 420px;
+      height: 420px;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .red line {
+      stroke: rgba(255, 255, 255, 0.45);
+      stroke-width: 1.2;
+      stroke-dasharray: 200;
+      stroke-dashoffset: 200;
+      animation: dibujar 1.4s ease-out forwards;
+    }
+
+    .red circle {
+      fill: var(--turquesa);
+      opacity: 0;
+      animation: encender 0.5s ease-out forwards;
+    }
+
+    @keyframes dibujar { to { stroke-dashoffset: 0; } }
+    @keyframes encender { to { opacity: 1; } }
+
+    /* ===== Formulario (derecha) ===== */
+    .zona-formulario {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 32px;
+    }
+
+    .tarjeta {
+      width: 100%;
+      max-width: 520px;
+      background: var(--blanco);
+      border-radius: 16px;
+      padding: 44px 40px;
+      box-shadow: 0 1px 2px rgba(28, 43, 110, 0.06), 0 12px 40px rgba(28, 43, 110, 0.10);
+    }
+
+    .tarjeta h2 {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-weight: 700;
+      font-size: 1.75rem;
+      letter-spacing: -0.015em;
+      margin-bottom: 6px;
+    }
+
+    .intro { color: var(--gris); margin-bottom: 28px; }
+
+    .fila {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .campo { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    .opcional { font-weight: 400; color: var(--gris); }
+
+    input[type="text"],
+    input[type="email"],
+    textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 1rem;
+      color: var(--tinta);
+      background: var(--blanco);
+      border: 1.5px solid var(--borde);
+      border-radius: var(--radio);
+      padding: 12px 14px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    textarea { min-height: 130px; resize: vertical; }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--turquesa);
+      box-shadow: 0 0 0 4px rgba(31, 168, 154, 0.18);
+    }
+
+    .campo.con-error input,
+    .campo.con-error textarea { border-color: var(--error); }
+
+    .mensaje-error {
+      display: none;
+      color: var(--error);
+      font-size: 0.85rem;
+      margin-top: 5px;
+    }
+
+    .campo.con-error .mensaje-error { display: block; }
+
+    .ayuda { font-size: 0.85rem; color: var(--gris); margin-top: 5px; }
+
+    .privacidad {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--gris);
+      margin: 6px 0 24px;
+    }
+
+    .privacidad input {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      accent-color: var(--turquesa);
+      flex-shrink: 0;
+    }
+
+    .privacidad.con-error { color: var(--error); }
+
+    button {
+      width: 100%;
+      font: inherit;
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--blanco);
+      background: var(--turquesa);
+      border: none;
+      border-radius: var(--radio);
+      padding: 15px 20px;
+      cursor: pointer;
+      transition: background 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    button:hover { background: var(--turquesa-oscuro); }
+
+    button:focus-visible {
+      outline: 3px solid var(--ultramar);
+      outline-offset: 3px;
+    }
+
+    button:disabled { background: var(--gris); cursor: wait; }
+
+    .girando {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.4);
+      border-top-color: var(--blanco);
+      border-radius: 50%;
+      animation: girar 0.8s linear infinite;
+      display: none;
+    }
+
+    button:disabled .girando { display: inline-block; }
+
+    @keyframes girar { to { transform: rotate(360deg); } }
+
+    .estado {
+      margin-top: 16px;
+      font-size: 0.92rem;
+      text-align: center;
+      color: var(--gris);
+      min-height: 1.4em;
+    }
+
+    .estado.error { color: var(--error); }
+
+    /* Pantalla de gracias */
+    .gracias { display: none; text-align: center; padding: 20px 0; }
+
+    .gracias svg { width: 64px; height: 64px; margin-bottom: 18px; }
+
+    .gracias h2 { margin-bottom: 10px; }
+
+    .gracias p { color: var(--gris); max-width: 24rem; margin: 0 auto 26px; }
+
+    .gracias button {
+      width: auto;
+      display: inline-flex;
+      background: transparent;
+      color: var(--ultramar);
+      border: 1.5px solid var(--borde);
+    }
+
+    .gracias button:hover { background: var(--niebla); }
+
+    .tarjeta.enviada form { display: none; }
+    .tarjeta.enviada .gracias { display: block; }
+
+    .aviso-ficticio {
+      margin-top: 22px;
+      font-size: 0.78rem;
+      color: var(--gris);
+      text-align: center;
+    }
+
+    /* ===== Móvil ===== */
+    @media (max-width: 880px) {
+      .pagina { grid-template-columns: 1fr; }
+      .marca { padding: 32px 24px 40px; gap: 32px; }
+      .red { width: 300px; height: 300px; right: -90px; bottom: auto; top: 20px; opacity: 0.35; }
+      .zona-formulario { padding: 24px 16px 40px; }
+      .tarjeta { padding: 32px 22px; }
+      .fila { grid-template-columns: 1fr; gap: 0; }
+    }
+
+    /* Respeta a quien prefiere menos movimiento */
+    @media (prefers-reduced-motion: reduce) {
+      .red line, .red circle { animation: none; stroke-dashoffset: 0; opacity: 1; }
+      .girando { animation-duration: 2s; }
+    }
+  </style>
+</head>
+<body>
+  <main class="pagina">
+
+    <!-- ===== Panel de marca ===== -->
+    <section class="marca" aria-label="Nexora Solutions">
+      <div class="logo">
+        <svg viewBox="0 0 34 34" aria-hidden="true">
+          <circle cx="7" cy="27" r="4" fill="#1FA89A"/>
+          <circle cx="17" cy="7" r="4" fill="#FFFFFF"/>
+          <circle cx="27" cy="27" r="4" fill="#1FA89A"/>
+          <path d="M7 27 L17 7 L27 27" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+        </svg>
+        Nexora Solutions
+      </div>
+
+      <div class="marca-texto">
+        <h1>Cuéntenos qué necesita su empresa.</h1>
+        <p>Le respondemos con una propuesta concreta para su caso: qué haríamos, en cuánto tiempo y por cuánto.</p>
+        <ul class="servicios">
+          <li>Migración a la nube</li>
+          <li>Desarrollo de software a medida</li>
+          <li>Automatización de procesos con IA</li>
+          <li>Soporte, mantenimiento y ciberseguridad</li>
+        </ul>
+      </div>
+
+      <p class="garantia"><strong>Respuesta en menos de 24 horas.</strong> Primera consultoría de 30 minutos gratuita y sin compromiso.</p>
+
+      <!-- Red de puntos que se conectan al cargar la página -->
+      <svg class="red" viewBox="0 0 420 420" aria-hidden="true">
+        <line x1="60"  y1="300" x2="170" y2="190" style="animation-delay:0.2s"/>
+        <line x1="170" y1="190" x2="300" y2="240" style="animation-delay:0.5s"/>
+        <line x1="170" y1="190" x2="230" y2="70"  style="animation-delay:0.8s"/>
+        <line x1="300" y1="240" x2="370" y2="130" style="animation-delay:1.1s"/>
+        <line x1="230" y1="70"  x2="370" y2="130" style="animation-delay:1.3s"/>
+        <line x1="300" y1="240" x2="250" y2="360" style="animation-delay:1.5s"/>
+        <circle cx="60"  cy="300" r="7" style="animation-delay:0.1s"/>
+        <circle cx="170" cy="190" r="9" style="animation-delay:0.5s"/>
+        <circle cx="300" cy="240" r="7" style="animation-delay:0.9s"/>
+        <circle cx="230" cy="70"  r="6" style="animation-delay:1.1s"/>
+        <circle cx="370" cy="130" r="8" style="animation-delay:1.5s"/>
+        <circle cx="250" cy="360" r="6" style="animation-delay:1.8s"/>
+      </svg>
+    </section>
+
+    <!-- ===== Formulario ===== -->
+    <section class="zona-formulario">
+      <div class="tarjeta" id="tarjeta">
+
+        <form id="formulario" novalidate>
+          <h2>Solicite información</h2>
+          <p class="intro">Le llevará menos de un minuto.</p>
+
+          <div class="fila">
+            <div class="campo">
+              <label for="nombre">Nombre y apellidos</label>
+              <input type="text" id="nombre" name="nombre" autocomplete="name" required minlength="2" maxlength="100">
+              <p class="mensaje-error">Escriba su nombre (mínimo 2 letras).</p>
+            </div>
+            <div class="campo">
+              <label for="empresa">Empresa</label>
+              <input type="text" id="empresa" name="empresa" autocomplete="organization" required minlength="2" maxlength="150">
+              <p class="mensaje-error">Escriba el nombre de su empresa.</p>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="email">Email de trabajo</label>
+            <input type="email" id="email" name="email" autocomplete="email" required>
+            <p class="mensaje-error">Escriba un email válido, por ejemplo nombre@empresa.es</p>
+          </div>
+
+          <div class="campo">
+            <label for="mensaje">¿En qué podemos ayudarle?</label>
+            <textarea id="mensaje" name="mensaje" required minlength="5" maxlength="2000"></textarea>
+            <p class="ayuda">Cuantos más detalles nos dé (número de equipos, programas que usan, plazos…), más ajustada será la propuesta.</p>
+            <p class="mensaje-error">Cuéntenos brevemente qué necesita.</p>
+          </div>
+
+          <label class="privacidad" id="bloque-privacidad">
+            <input type="checkbox" id="privacidad" required>
+            <span>Acepto que Nexora Solutions use estos datos para responder a mi solicitud.</span>
+          </label>
+
+          <button type="submit" id="boton">
+            <span class="girando" aria-hidden="true"></span>
+            <span id="texto-boton">Enviar solicitud</span>
+          </button>
+
+          <p class="estado" id="estado" role="status" aria-live="polite"></p>
+        </form>
+
+        <!-- Pantalla que aparece al enviar -->
+        <div class="gracias" id="gracias" tabindex="-1">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" fill="#1FA89A" opacity="0.15"/>
+            <circle cx="32" cy="32" r="22" fill="#1FA89A"/>
+            <path d="M22 33 L29 40 L43 25" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h2 id="titulo-gracias">Solicitud recibida</h2>
+          <p>Un especialista de Nexora revisará su caso y le escribirá en menos de 24 horas con una propuesta.</p>
+          <button type="button" id="otra">Enviar otra solicitud</button>
+        </div>
+
+        <p class="aviso-ficticio">Nexora Solutions S.L. es una empresa ficticia creada para el proyecto de portfolio LeadPilot.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Dirección del webhook de n8n (producción)
+    const WEBHOOK_URL = "http://localhost:5678/webhook/nuevo-lead";
+
+    const tarjeta = document.getElementById("tarjeta");
+    const formulario = document.getElementById("formulario");
+    const boton = document.getElementById("boton");
+    const textoBoton = document.getElementById("texto-boton");
+    const estado = document.getElementById("estado");
+    const bloquePrivacidad = document.getElementById("bloque-privacidad");
+
+    // Marca o desmarca un campo como erróneo
+    function validarCampo(input) {
+      const campo = input.closest(".campo");
+      const valido = input.value.trim().length > 0 && input.checkValidity();
+      if (campo) campo.classList.toggle("con-error", !valido);
+      return valido;
+    }
+
+    // Quita el error en cuanto el usuario corrige el campo
+    formulario.querySelectorAll("input[type=text], input[type=email], textarea").forEach((input) => {
+      input.addEventListener("input", () => {
+        if (input.closest(".campo").classList.contains("con-error")) validarCampo(input);
+      });
+    });
+
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      estado.textContent = "";
+      estado.classList.remove("error");
+
+      // 1. Comprobamos los datos antes de enviarlos
+      const campos = ["nombre", "empresa", "email", "mensaje"].map((id) => document.getElementById(id));
+      const todosValidos = campos.map(validarCampo).every(Boolean);
+      const privacidadOk = document.getElementById("privacidad").checked;
+      bloquePrivacidad.classList.toggle("con-error", !privacidadOk);
+
+      if (!todosValidos || !privacidadOk) {
+        estado.textContent = "Revise los campos marcados en rojo.";
+        estado.classList.add("error");
+        const primerError = formulario.querySelector(".con-error input, .con-error textarea");
+        if (primerError) primerError.focus();
+        return;
+      }
+
+      // 2. Enviamos los datos a n8n
+      boton.disabled = true;
+      textoBoton.textContent = "Enviando…";
+      estado.textContent = "Estamos preparando su solicitud. Puede tardar unos segundos.";
+
+      const datos = {
+        nombre: campos[0].value.trim(),
+        empresa: campos[1].value.trim(),
+        email: campos[2].value.trim(),
+        mensaje: campos[3].value.trim(),
+      };
+
+      try {
+        const respuesta = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(datos),
+        });
+        if (!respuesta.ok) throw new Error("Respuesta " + respuesta.status);
+
+        // 3. Mostramos la pantalla de gracias con el nombre del cliente
+        const nombrePila = datos.nombre.split(" ")[0];
+        document.getElementById("titulo-gracias").textContent = "Gracias, " + nombrePila;
+        tarjeta.classList.add("enviada");
+        document.getElementById("gracias").focus();
+      } catch (error) {
+        estado.textContent = "No se ha podido enviar la solicitud. Compruebe su conexión e inténtelo de nuevo.";
+        estado.classList.add("error");
+      } finally {
+        boton.disabled = false;
+        textoBoton.textContent = "Enviar solicitud";
+      }
+    });
+
+    // Botón para enviar otra solicitud
+    document.getElementById("otra").addEventListener("click", () => {
+      formulario.reset();
+      estado.textContent = "";
+      tarjeta.classList.remove("enviada");
+      document.getElementById("nombre").focus();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+{
+  "name": "LeadPilot - Entrada de leads",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/leads",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "nombre",
+              "value": "={{ $json.body.nombre }}"
+            },
+            {
+              "name": "email",
+              "value": "={{ $json.body.email }}"
+            },
+            {
+              "name": "empresa",
+              "value": "={{ $json.body.empresa }}"
+            },
+            {
+              "name": "mensaje",
+              "value": "={{ $json.body.mensaje }}"
+            },
+            {
+              "name": "origen",
+              "value": "formulario"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "593aba08-9c78-42c3-ac9b-2ee9528e294e",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nuevo-lead",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        48,
+        0
+      ],
+      "id": "a419d345-e886-48d8-acc9-ada18a1ab43d",
+      "name": "Webhook",
+      "webhookId": "e80b9128-0c5b-4c33-b3c4-e86122f63034"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"ok\": true,\n  \"nombre\": \"{{ $json.nombre }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        416,
+        0
+      ],
+      "id": "168fb0b2-17ef-4a7f-83ed-0325428c86e1",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e499182f-ee46-4cd4-aa90-ced4464fe14a",
+  "meta": {
+    "instanceId": "01e23cf526609664b78860f3eb78ce99c74dd873ec74fb39e1f58e4bf049945e"
+  },
+  "id": "F9agryDyEVYVYQ1P",
+  "tags": []
+}

@@ -149,3 +149,30 @@ Conceptos y herramientas aprendidos durante el proyecto.
 - Guardamos `hubspot_negocio_id` para poder actualizar el negocio al aprobar el email (Fase 5).
 - Truco de Gmail: `tuemail+algo@gmail.com` llega a tu bandeja pero cuenta como otro email.
 - Invitaciones de usuarios: abrirlas en **ventana de incógnito** para no mezclar sesiones.
+
+## Fase 4B — n8n + formulario web
+
+### Docker y redes
+- n8n vive dentro de un **contenedor** Docker: para él, `localhost` es su propio contenedor.
+- Para llegar a la API de mi PC: `http://host.docker.internal:8000`.
+- La API se arranca con `--host 0.0.0.0` para que Docker pueda llamarla. Firewall: permitir solo **redes privadas**.
+
+### Workflow de n8n
+- Webhook (POST, ruta `nuevo-lead`) → HTTP Request (POST /leads) → Responder al webhook.
+- **Webhook**: dirección que "despierta" el flujo cuando llegan datos (buzón con timbre).
+- **CORS `*`**: permite que el formulario web envíe datos a n8n (en producción, solo la web de la empresa).
+- **Expresiones** `{{ $json.body.nombre }}`: datos que cambian en cada ejecución.
+- Cuerpo con "campos de abajo" en vez de JSON a mano → no se rompe con comillas o saltos de línea.
+- La respuesta al formulario solo devuelve `ok` y el nombre (nunca la nota ni datos internos).
+- **URL de prueba** (`/webhook-test/`) vs **producción** (`/webhook/`): la de producción funciona siempre con el workflow **publicado**.
+- "Escuchar evento" dentro del nodo solo prueba ESE nodo; para todo el flujo: **Probar flujo de trabajo**.
+- Workflow exportado en `n8n/` → en GitHub (no tiene claves: están en el `.env` de la API).
+
+### Formulario web (`web/index.html`)
+- Página propia de Nexora: HTML + CSS + JavaScript (`fetch` envía los datos al webhook).
+- Valida los campos antes de enviar, muestra "Enviando…" y luego "Gracias, nombre".
+- Aviso de empresa ficticia al pie.
+
+### Errores aprendidos
+- El **traductor del navegador** cambia nombres de datos en pantalla (`email` → "correo electrónico"). Desactivarlo en localhost.
+- Si n8n devuelve datos de otro lead → revisar el **método** (GET lista, POST crea).
