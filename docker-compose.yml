@@ -1,0 +1,51 @@
+# LeadPilot con Docker Compose: base de datos + API + panel
+# Arrancar:  docker compose up --build
+# Parar:     docker compose down
+
+services:
+
+  # ---------- Base de datos (PostgreSQL 17) ----------
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: leadpilot
+      POSTGRES_USER: leadpilot_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leadpilot_app -d leadpilot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------- API (FastAPI + agente de IA) ----------
+  api:
+    build: .
+    env_file: .env
+    environment:
+      # Dentro de Docker, la base de datos se llama "db" y usa el puerto 5432
+      DATABASE_URL: postgresql+psycopg://leadpilot_app:${POSTGRES_PASSWORD}@db:5432/leadpilot
+    # Al arrancar: prepara el catálogo para el RAG y enciende la API
+    command: sh -c "python indexar_catalogo.py; fastapi run app/main.py --host 0.0.0.0 --port 8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ---------- Panel comercial (Streamlit) ----------
+  panel:
+    build: .
+    environment:
+      # El panel llama a la API por su nombre dentro de Docker
+      API_URL: http://api:8000
+    command: streamlit run panel/panel.py --server.address 0.0.0.0 --server.port 8501
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+
+# Disco donde PostgreSQL guarda los datos (para no perderlos al parar)
+volumes:
+  datos_postgres:

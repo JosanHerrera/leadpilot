@@ -234,3 +234,25 @@ Conceptos y herramientas aprendidos durante el proyecto.
 - `POST /leads/{id}/reintentar`: solo para leads con error (si no, 409). Reutiliza `procesar_lead`.
 - Panel: aviso 🔄 de leads en proceso con botón Actualizar (`st.rerun()`), y aviso ⚠️ de errores con botón 🔁 Reintentar (`key` única por botón).
 - Probado con un 503 real de Google: el lead no se perdió y se recuperó con Reintentar.
+
+## Fase 6 — Docker + GitHub Actions + despliegue
+
+### Docker (contenedores)
+- **Contenedor**: "caja" con el programa y todo lo que necesita. Funciona igual en cualquier sitio (como el contenedor de barco).
+- **Dockerfile**: la hoja de carga (instrucciones para preparar la caja). Una sola imagen para la API y el panel.
+- **Imagen**: la caja preparada · **Contenedor**: la imagen encendida.
+- `.dockerignore`: lo que NO entra en la caja (sobre todo el `.env`: las claves se pasan desde fuera).
+- Copiar `requirements.txt` antes que el código → **caché**: reconstruir tarda segundos.
+- `fastapi run` = modo producción (`fastapi dev` = desarrollo).
+- **Docker Compose** (`docker-compose.yml`): arranca varias cajas juntas y las conecta. `docker compose up --build` / `docker compose down`.
+  - `db` (imagen oficial postgres:17, sin puerta a la calle), `api` (puerto 8000), `panel` (puerto 8501).
+  - Dentro de Docker las cajas se llaman por su nombre (`db`, `api`).
+  - **Volumen**: disco para que los datos no se borren al apagar.
+  - **healthcheck** + `depends_on`: orden de arranque (BD lista → API → panel).
+- Si cambias el código, hay que reconstruir (`--build`): el código va dentro de la caja.
+
+### Errores aprendidos
+- `pip freeze` apunta ~200 librerías con versiones de Windows → en Linux falló (`ResolutionImpossible` con opentelemetry).
+  - Buena práctica: `requirements.txt` solo con las librerías que usamos directamente (8). Las nuevas se añaden a mano.
+- **Caso límite** (*edge case*): con la base de datos vacía, el gráfico del panel fallaba. Probar siempre "¿y si no hay datos?".
+- `extra="ignore"` en `config.py`: permite variables en el `.env` que la API no usa (como `POSTGRES_PASSWORD`).

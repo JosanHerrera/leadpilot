@@ -130,8 +130,11 @@ with st.expander("📊 Métricas: conversión y coste de la IA"):
     for l in leads:
         nombre = l["comercial_asignado"] or "Sin asignar"
         por_comercial[nombre] = por_comercial.get(nombre, 0) + 1
-    st.markdown("**Leads por comercial**")
-    st.bar_chart(por_comercial, color="#1FA89A")
+        st.markdown("**Leads por comercial**")
+    if por_comercial:
+        st.bar_chart(por_comercial, color="#1FA89A")
+    else:
+        st.caption("Todavía no hay leads asignados.")
 
 st.divider()
 

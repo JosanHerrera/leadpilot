@@ -1,0 +1,21 @@
+# Secretos: NUNCA dentro de la imagen
+.env
+
+# Entorno virtual de Windows (dentro se instala todo desde requirements.txt)
+.venv/
+
+# Git y editor
+.git/
+.vscode/
+
+# Temporales de Python
+__pycache__/
+*.pyc
+
+# Base vectorial local (se regenera)
+chroma_db/
+
+# Cosas que la API y el panel no necesitan para funcionar
+n8n/
+web/
+*.md

@@ -26,7 +26,7 @@ class Configuracion(BaseSettings):
     email_remitente: str = "comercial@nexorasolutions.es"
 
     # Le decimos dónde está el archivo de secretos
-    model_config = SettingsConfigDict(env_file=".env")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
 # Creamos la configuración una sola vez para usarla en todo el proyecto
