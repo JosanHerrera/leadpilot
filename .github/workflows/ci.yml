@@ -24,7 +24,7 @@ jobs:
 
     steps:
       - name: Descargar el código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Instalar Python 3.13
         uses: actions/setup-python@v5
@@ -44,7 +44,7 @@ jobs:
     needs: pruebas
     steps:
       - name: Descargar el código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Construir la imagen de Docker
         run: docker build -t leadpilot .

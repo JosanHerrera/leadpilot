@@ -256,3 +256,19 @@ Conceptos y herramientas aprendidos durante el proyecto.
   - Buena práctica: `requirements.txt` solo con las librerías que usamos directamente (8). Las nuevas se añaden a mano.
 - **Caso límite** (*edge case*): con la base de datos vacía, el gráfico del panel fallaba. Probar siempre "¿y si no hay datos?".
 - `extra="ignore"` en `config.py`: permite variables en el `.env` que la API no usa (como `POSTGRES_PASSWORD`).
+
+### Pruebas automáticas (pytest)
+- **Prueba (test)**: pequeño programa que comprueba que el código hace lo que debe (la lista de comprobación del camión).
+- `pytest -v` las ejecuta. Archivos `tests/test_*.py`, funciones `test_*`, `assert` = "asegúrate de que esto es verdad".
+- `TestClient`: hace peticiones a la API sin encenderla.
+- Probamos solo nuestro código (salud, validaciones 422, lead routing, coste de la IA). La IA y HubSpot no: no hay claves en GitHub y gastaría llamadas.
+- Probar los **bordes** (nota 70 exacta).
+- `requirements-dev.txt`: librerías solo de desarrollo (pytest), con `-r requirements.txt` para incluir el resto.
+- `pytest.ini`: dónde están las pruebas y cómo encontrar `app/`.
+
+### GitHub Actions (CI)
+- **CI** (Integración Continua): GitHub revisa el código solo en cada `git push`. **CD**: además lo despliega.
+- Workflow en `.github/workflows/ci.yml`: trabajo `pruebas` (Python + librerías + pytest) y trabajo `docker` (construir la imagen), que solo arranca si las pruebas pasan (`needs`).
+- GitHub presta un Linux limpio gratis (repositorios públicos).
+- Variables de entorno FALSAS en el workflow: nunca claves reales.
+- Resultado en la pestaña **Actions**: ✅ verde / ❌ rojo.
