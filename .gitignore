@@ -13,3 +13,6 @@ __pycache__/
 
 # Base de datos vectorial (se genera desde data/catalogo.md)
 chroma_db/
+
+# Memoria de pytest
+.pytest_cache/
