@@ -40,6 +40,9 @@ services:
     environment:
       # El panel llama a la API por su nombre dentro de Docker
       API_URL: http://api:8000
+           # Llave para la API y contraseña del panel (vacías = sin cerradura)
+      API_KEY: ${API_KEY:-}
+      PANEL_PASSWORD: ${PANEL_PASSWORD:-}
     command: streamlit run panel/panel.py --server.address 0.0.0.0 --server.port 8501
     ports:
       - "8501:8501"

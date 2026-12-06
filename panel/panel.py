@@ -1,20 +1,48 @@
 # Panel comercial de LeadPilot: el comercial revisa y aprueba los emails de la IA
+import hmac
 import os
 
 import httpx
 import streamlit as st
 
-# Dirección de nuestra API (se puede cambiar con una variable de entorno, útil para Docker)
+# Configuración (se cambia con variables de entorno, sin tocar el código)
 API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
+API_KEY = os.getenv("API_KEY", "")                # llave para hablar con la API
+PANEL_PASSWORD = os.getenv("PANEL_PASSWORD", "")  # contraseña para entrar al panel
+
+# Cabecera con la llave (si no hay llave configurada, no se envía nada)
+CABECERAS = {"X-API-Key": API_KEY} if API_KEY else {}
 
 st.set_page_config(page_title="LeadPilot | Panel comercial", page_icon="📨", layout="wide")
+
+
+# ---------- Puerta con contraseña ----------
+
+def comprobar_contrasena() -> None:
+    """Si hay contraseña configurada, la pide antes de enseñar nada."""
+    if not PANEL_PASSWORD or st.session_state.get("autenticado"):
+        return
+
+    st.title("🔒 LeadPilot · Panel comercial")
+    st.caption("Demo de un proyecto de portfolio. Nexora Solutions S.L. es una empresa ficticia.")
+    clave = st.text_input("Contraseña", type="password")
+    if st.button("Entrar", type="primary"):
+        if hmac.compare_digest(clave, PANEL_PASSWORD):
+            st.session_state["autenticado"] = True
+            st.rerun()
+        else:
+            st.error("Contraseña incorrecta.")
+    st.stop()  # no se enseña nada más hasta acertar
+
+
+comprobar_contrasena()
 
 
 # ---------- Hablar con la API ----------
 
 def pedir_leads() -> list[dict]:
     """Pide a la API la lista de todos los leads."""
-    respuesta = httpx.get(f"{API_URL}/leads", timeout=15)
+    respuesta = httpx.get(f"{API_URL}/leads", headers=CABECERAS, timeout=15)
     respuesta.raise_for_status()
     return respuesta.json()
 
@@ -23,16 +51,18 @@ def editar_email(lead_id: int, asunto: str, cuerpo: str) -> None:
     respuesta = httpx.patch(
         f"{API_URL}/leads/{lead_id}/email",
         json={"asunto": asunto, "cuerpo": cuerpo},
+        headers=CABECERAS,
         timeout=15,
     )
     respuesta.raise_for_status()
 
 
 def accion(lead_id: int, que: str) -> None:
-    """Llama a /aprobar o /descartar."""
-    respuesta = httpx.post(f"{API_URL}/leads/{lead_id}/{que}", timeout=60)
+    """Llama a /aprobar, /descartar o /reintentar."""
+    respuesta = httpx.post(f"{API_URL}/leads/{lead_id}/{que}", headers=CABECERAS, timeout=60)
     respuesta.raise_for_status()
 
+    
 
 def color_nota(nota: int | None) -> str:
     """Un emoji de color según lo 'caliente' que esté el lead."""

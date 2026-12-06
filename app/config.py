@@ -25,6 +25,16 @@ class Configuracion(BaseSettings):
     smtp_contrasena: str
     email_remitente: str = "comercial@nexorasolutions.es"
 
+    
+    # Seguridad: clave para usar los endpoints privados de la API.
+    # Vacía (en tu PC) = sin cerradura. En Render se rellena.
+    api_key: str = ""
+
+    
+    # Páginas web que pueden llamar a la API desde el navegador (separadas por comas).
+    # "*" = cualquiera (en tu PC). En Render pondremos solo la dirección del formulario.
+    cors_origenes: str = "*"
+
     # Le decimos dónde está el archivo de secretos
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

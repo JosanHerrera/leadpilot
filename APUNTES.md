@@ -272,3 +272,24 @@ Conceptos y herramientas aprendidos durante el proyecto.
 - GitHub presta un Linux limpio gratis (repositorios públicos).
 - Variables de entorno FALSAS en el workflow: nunca claves reales.
 - Resultado en la pestaña **Actions**: ✅ verde / ❌ rojo.
+
+### Seguridad para internet
+- **Público**: `GET /` (health check) y `POST /leads` (formulario de contacto). **Privado**: ver, editar, aprobar, descartar y reintentar.
+- **API key**: cabecera `X-API-Key`. Sin ella o incorrecta → `401`. `dependencies=PRIVADO` en cada endpoint privado.
+- `hmac.compare_digest`: comparar contraseñas de forma segura.
+- Sin `API_KEY` configurada (en mi PC) no se exige → desarrollo y pruebas igual que antes.
+- Panel: contraseña (`PANEL_PASSWORD`, campo `type="password"`, `st.session_state`, `st.stop()`) y envía la llave en cada petición.
+- Claves largas con `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
+- Probar con variables solo en esa terminal: `$env:API_KEY="prueba123"; fastapi dev app/main.py`
+- `monkeypatch` (pytest): cambiar algo solo durante una prueba. 11 pruebas.
+
+### CORS
+- El navegador solo deja que una web llame a otra dirección si esta la tiene en su "lista de invitados".
+- `CORSMiddleware` con `allow_origins` desde la configuración (`CORS_ORIGENES`): `*` en local, solo la web del formulario en Render.
+- Solo POST/GET y solo la cabecera `Content-Type`: ninguna web puede usar la llave desde el navegador.
+- **Middleware**: filtro por el que pasan todas las peticiones.
+
+### Neon (base de datos en la nube)
+- PostgreSQL gestionado, gratis permanente, sin tarjeta. Región Frankfurt (igual que Render).
+- Conexión **directa** (no la *pooled*), con `postgresql+psycopg://` y `sslmode=require` (conexión cifrada).
+- La dirección va SOLO en Render, no en mi `.env`. Las tablas las crea la API al arrancar.

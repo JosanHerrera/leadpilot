@@ -1,5 +1,6 @@
 # Pruebas automáticas de LeadPilot (no llaman a la IA, ni a HubSpot, ni a la base de datos)
 from fastapi.testclient import TestClient
+from app.config import config
 
 from app.hubspot import COMERCIAL_GENERAL, COMERCIAL_SENIOR, elegir_comercial
 from app.main import app, registrar_coste
@@ -73,3 +74,20 @@ def test_calculo_del_coste_de_la_ia():
     assert lead.tokens_salida == 1_000_000
     # 1 millón de entrada (0,25 $) + 1 millón de salida (1,50 $) = 1,75 $
     assert lead.coste_ia_usd == 1.75
+
+    
+
+# ---------- Seguridad ----------
+
+def test_endpoints_privados_exigen_clave(monkeypatch):
+    monkeypatch.setattr(config, "api_key", "clave-de-prueba")
+    # Sin llave
+    assert cliente.get("/leads").status_code == 401
+    # Con una llave equivocada
+    assert cliente.get("/leads", headers={"X-API-Key": "mala"}).status_code == 401
+    assert cliente.post("/leads/1/aprobar", headers={"X-API-Key": "mala"}).status_code == 401
+
+
+def test_health_check_sigue_siendo_publico_con_clave(monkeypatch):
+    monkeypatch.setattr(config, "api_key", "clave-de-prueba")
+    assert cliente.get("/").status_code == 200

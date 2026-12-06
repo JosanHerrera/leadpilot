@@ -1,8 +1,10 @@
 # Punto de entrada de la API de LeadPilot
+import hmac
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from langchain_core.callbacks import get_usage_metadata_callback
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -27,9 +29,32 @@ async def ciclo_de_vida(app: FastAPI):
 app = FastAPI(
     title="LeadPilot API",
     description="Agente comercial con IA para Nexora Solutions S.L. (empresa ficticia)",
-    version="0.5.1",
+    version="0.6.0",
     lifespan=ciclo_de_vida,
 )
+
+
+# CORS: qué páginas web pueden llamar a la API desde el navegador (el formulario)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origen.strip() for origen in config.cors_origenes.split(",")],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+
+# ---------- Seguridad ----------
+
+def exigir_clave(x_api_key: str | None = Header(default=None)) -> None:
+    """Cerradura: si hay API_KEY configurada, exige la cabecera X-API-Key correcta."""
+    if not config.api_key:
+        return  # sin clave configurada (en tu PC): no se exige
+    if x_api_key is None or not hmac.compare_digest(x_api_key, config.api_key):
+        raise HTTPException(status_code=401, detail="Falta la clave de la API o no es correcta")
+
+
+PRIVADO = [Depends(exigir_clave)]
 
 
 # ---------- Funciones de ayuda ----------
@@ -116,7 +141,7 @@ def procesar_lead(lead_id: int) -> None:
         sesion.commit()
 
 
-# ---------- Endpoints ----------
+# ---------- Endpoints PÚBLICOS ----------
 
 # Comprobar que la API está viva (health check)
 @app.get("/")
@@ -124,7 +149,7 @@ def inicio():
     return {"mensaje": "LeadPilot API funcionando"}
 
 
-# Recibir un lead: se guarda y se responde AL INSTANTE; la IA trabaja después en segundo plano
+# Recibir un lead (formulario de contacto): se guarda y se responde AL INSTANTE
 @app.post("/leads", response_model=LeadRespuesta, status_code=202)
 def crear_lead(datos: LeadCrear, tareas: BackgroundTasks, sesion: Session = Depends(obtener_sesion)):
     lead = Lead(**datos.model_dump(), estado="procesando")
@@ -137,21 +162,23 @@ def crear_lead(datos: LeadCrear, tareas: BackgroundTasks, sesion: Session = Depe
     return lead
 
 
+# ---------- Endpoints PRIVADOS (exigen la clave) ----------
+
 # Listar todos los leads (los más recientes primero)
-@app.get("/leads", response_model=list[LeadRespuesta])
+@app.get("/leads", response_model=list[LeadRespuesta], dependencies=PRIVADO)
 def listar_leads(sesion: Session = Depends(obtener_sesion)):
     consulta = select(Lead).order_by(Lead.fecha_creacion.desc())
     return sesion.scalars(consulta).all()
 
 
 # Ver un lead concreto
-@app.get("/leads/{lead_id}", response_model=LeadRespuesta)
+@app.get("/leads/{lead_id}", response_model=LeadRespuesta, dependencies=PRIVADO)
 def ver_lead(lead_id: int, sesion: Session = Depends(obtener_sesion)):
     return buscar_lead(lead_id, sesion)
 
 
 # El comercial corrige el email antes de aprobarlo
-@app.patch("/leads/{lead_id}/email", response_model=LeadRespuesta)
+@app.patch("/leads/{lead_id}/email", response_model=LeadRespuesta, dependencies=PRIVADO)
 def editar_email(lead_id: int, datos: EmailEditar, sesion: Session = Depends(obtener_sesion)):
     lead = buscar_lead(lead_id, sesion)
     exigir_pendiente(lead)
@@ -163,7 +190,7 @@ def editar_email(lead_id: int, datos: EmailEditar, sesion: Session = Depends(obt
 
 
 # El comercial aprueba el email (Human In The Loop): se envía y se avisa a HubSpot
-@app.post("/leads/{lead_id}/aprobar", response_model=LeadRespuesta)
+@app.post("/leads/{lead_id}/aprobar", response_model=LeadRespuesta, dependencies=PRIVADO)
 def aprobar_lead(lead_id: int, sesion: Session = Depends(obtener_sesion)):
     lead = buscar_lead(lead_id, sesion)
     exigir_pendiente(lead)
@@ -189,7 +216,7 @@ def aprobar_lead(lead_id: int, sesion: Session = Depends(obtener_sesion)):
 
 
 # El comercial descarta el lead: no se envía nada y el negocio pasa a "Cerrado perdido"
-@app.post("/leads/{lead_id}/descartar", response_model=LeadRespuesta)
+@app.post("/leads/{lead_id}/descartar", response_model=LeadRespuesta, dependencies=PRIVADO)
 def descartar_lead(lead_id: int, sesion: Session = Depends(obtener_sesion)):
     lead = buscar_lead(lead_id, sesion)
     exigir_pendiente(lead)
@@ -206,10 +233,8 @@ def descartar_lead(lead_id: int, sesion: Session = Depends(obtener_sesion)):
     return lead
 
 
-
-
 # Reintentar un lead que falló (la IA saturada, HubSpot caído…): se vuelve a procesar en segundo plano
-@app.post("/leads/{lead_id}/reintentar", response_model=LeadRespuesta, status_code=202)
+@app.post("/leads/{lead_id}/reintentar", response_model=LeadRespuesta, status_code=202, dependencies=PRIVADO)
 def reintentar_lead(lead_id: int, tareas: BackgroundTasks, sesion: Session = Depends(obtener_sesion)):
     lead = buscar_lead(lead_id, sesion)
     if lead.estado not in ("error_ia", "error_hubspot"):
