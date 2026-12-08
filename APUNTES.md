@@ -293,3 +293,9 @@ Conceptos y herramientas aprendidos durante el proyecto.
 - PostgreSQL gestionado, gratis permanente, sin tarjeta. Región Frankfurt (igual que Render).
 - Conexión **directa** (no la *pooled*), con `postgresql+psycopg://` y `sslmode=require` (conexión cifrada).
 - La dirección va SOLO en Render, no en mi `.env`. Las tablas las crea la API al arrancar.
+
+### Modo escaparate y formulario online
+- Panel: cualquiera VE (leads, notas, emails, métricas); solo el comercial ACTÚA (contraseña en la barra lateral).
+- Emails ocultos para visitantes: `la•••••@empresa.es` (protección de datos). El nombre se muestra completo.
+- Botones con `disabled=not puede_actuar`. Interruptor `DEMO_ACCIONES_PUBLICAS` (apagado).
+- Formulario: en local envía a n8n; en internet, directo a la API (opción A). Aviso "despertando el servidor" y botón "Ver mi solicitud en el panel".
