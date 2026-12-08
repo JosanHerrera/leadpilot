@@ -491,18 +491,18 @@
   </main>
 
   <script>
-    // ---------- Configuración ----------
+        // ---------- Configuración ----------
     // En tu PC (abriendo el archivo o desde localhost) el formulario va a n8n.
     // En internet (Render) va directo a la API de LeadPilot.
     const ES_LOCAL = ["file:"].includes(location.protocol) || ["localhost", "127.0.0.1"].includes(location.hostname);
 
     const ENDPOINT = ES_LOCAL
       ? "http://localhost:5678/webhook/nuevo-lead"            // n8n en Docker
-      : "https://CAMBIAR-API.onrender.com/leads";              // API en Render (se rellena al desplegar)
+      : "https://leadpilot-api-vqt9.onrender.com/leads";       // API en Render
 
     const PANEL_URL = ES_LOCAL
       ? "http://localhost:8501"                                // panel en tu PC
-      : "https://CAMBIAR-PANEL.onrender.com";                  // panel en Render (se rellena al desplegar)
+      : "https://leadpilot-panel.onrender.com";                // panel en Render
 
     document.getElementById("enlace-panel").href = PANEL_URL;
 
