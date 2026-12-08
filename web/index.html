@@ -319,6 +319,36 @@
 
     .gracias button:hover { background: var(--niebla); }
 
+    .demo-siguiente {
+      background: var(--niebla);
+      border-radius: var(--radio);
+      padding: 18px 20px;
+      margin: 0 auto 20px;
+      max-width: 26rem;
+      text-align: left;
+    }
+
+    .demo-siguiente p { margin: 0 0 14px; max-width: none; font-size: 0.93rem; }
+
+    .enlace-panel {
+      display: block;
+      text-align: center;
+      font-weight: 600;
+      color: var(--blanco);
+      background: var(--ultramar);
+      border-radius: var(--radio);
+      padding: 12px 16px;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .enlace-panel:hover { background: var(--ultramar-oscuro); }
+
+    .enlace-panel:focus-visible {
+      outline: 3px solid var(--turquesa);
+      outline-offset: 3px;
+    }
+
     .tarjeta.enviada form { display: none; }
     .tarjeta.enviada .gracias { display: block; }
 
@@ -447,18 +477,34 @@
           </svg>
           <h2 id="titulo-gracias">Solicitud recibida</h2>
           <p>Un especialista de Nexora revisará su caso y le escribirá en menos de 24 horas con una propuesta.</p>
+          <div class="demo-siguiente">
+            <p><strong>Esto es una demo.</strong> En unos segundos, la IA habrá analizado su solicitud: le habrá puesto una nota, buscado el servicio adecuado y redactado una respuesta.</p>
+            <a id="enlace-panel" class="enlace-panel" href="#" target="_blank" rel="noopener">Ver mi solicitud en el panel comercial</a>
+          </div>
           <button type="button" id="otra">Enviar otra solicitud</button>
         </div>
 
-        <p class="aviso-ficticio">Nexora Solutions S.L. es una empresa ficticia creada para el proyecto de portfolio LeadPilot.</p>
+        <p class="aviso-ficticio">Demo de un proyecto de portfolio: <strong>use datos inventados</strong>. Nexora Solutions S.L. es una empresa ficticia creada para el proyecto LeadPilot.</p>
       </div>
     </section>
 
   </main>
 
   <script>
-    // Dirección del webhook de n8n (producción)
-    const WEBHOOK_URL = "http://localhost:5678/webhook/nuevo-lead";
+    // ---------- Configuración ----------
+    // En tu PC (abriendo el archivo o desde localhost) el formulario va a n8n.
+    // En internet (Render) va directo a la API de LeadPilot.
+    const ES_LOCAL = ["file:"].includes(location.protocol) || ["localhost", "127.0.0.1"].includes(location.hostname);
+
+    const ENDPOINT = ES_LOCAL
+      ? "http://localhost:5678/webhook/nuevo-lead"            // n8n en Docker
+      : "https://CAMBIAR-API.onrender.com/leads";              // API en Render (se rellena al desplegar)
+
+    const PANEL_URL = ES_LOCAL
+      ? "http://localhost:8501"                                // panel en tu PC
+      : "https://CAMBIAR-PANEL.onrender.com";                  // panel en Render (se rellena al desplegar)
+
+    document.getElementById("enlace-panel").href = PANEL_URL;
 
     const tarjeta = document.getElementById("tarjeta");
     const formulario = document.getElementById("formulario");
@@ -501,10 +547,15 @@
         return;
       }
 
-      // 2. Enviamos los datos a n8n
+      // 2. Enviamos los datos (a n8n en local, a la API en internet)
       boton.disabled = true;
       textoBoton.textContent = "Enviando…";
-      estado.textContent = "Estamos preparando su solicitud. Puede tardar unos segundos.";
+      estado.textContent = "Enviando su solicitud…";
+
+      // La demo gratuita "duerme" si nadie la usa: si tarda, lo explicamos
+      const avisoDespertar = setTimeout(() => {
+        estado.textContent = "Estamos despertando el servidor de la demo. La primera vez puede tardar hasta un minuto…";
+      }, 5000);
 
       const datos = {
         nombre: campos[0].value.trim(),
@@ -514,7 +565,7 @@
       };
 
       try {
-        const respuesta = await fetch(WEBHOOK_URL, {
+        const respuesta = await fetch(ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(datos),
@@ -530,6 +581,7 @@
         estado.textContent = "No se ha podido enviar la solicitud. Compruebe su conexión e inténtelo de nuevo.";
         estado.classList.add("error");
       } finally {
+        clearTimeout(avisoDespertar);
         boton.disabled = false;
         textoBoton.textContent = "Enviar solicitud";
       }
