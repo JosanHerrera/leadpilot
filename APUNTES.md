@@ -299,3 +299,20 @@ Conceptos y herramientas aprendidos durante el proyecto.
 - Emails ocultos para visitantes: `la•••••@empresa.es` (protección de datos). El nombre se muestra completo.
 - Botones con `disabled=not puede_actuar`. Interruptor `DEMO_ACCIONES_PUBLICAS` (apagado).
 - Formulario: en local envía a n8n; en internet, directo a la API (opción A). Aviso "despertando el servidor" y botón "Ver mi solicitud en el panel".
+
+## Fase 6 (parte 2): despliegue en internet
+
+### Render (dónde vive la aplicación)
+- **Qué es:** una plataforma que coge el código de GitHub, lo construye con Docker y lo publica en internet.
+- **Por qué Render y no Azure:** el proyecto tiene que ser 100 % gratis y sin tarjeta. Render tiene un plan gratuito real.
+- **3 servicios:**
+  - **API** (Web Service con Docker).
+  - **Panel** (Web Service con Docker).
+  - **Formulario** (Static Site: solo HTML, sin servidor).
+- **Despliegue automático:** cada `git push` a `main` vuelve a desplegar los servicios.
+- **Limitaciones del plan gratis:**
+  - Se duerme a los 15 minutos sin uso y tarda unos 50 segundos en despertar.
+  - 512 MB de memoria.
+  - El disco se borra en cada reinicio (por eso el catálogo se indexa al arrancar).
+- **Variables de entorno:** las claves se ponen en Render → Environment. Nunca van en el código ni en GitHub.
+- **$PORT:** Render elige el puerto (10000) y nos lo pasa en la variable `PORT`. Por eso
