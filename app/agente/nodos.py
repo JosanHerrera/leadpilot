@@ -75,9 +75,14 @@ Explica el motivo de la nota en una o dos frases, en español, indicando la fran
 def buscar_catalogo(estado: EstadoLead) -> dict:
     """Paso 3 (RAG): busca en el catálogo los servicios que encajan con el cliente."""
     consulta = f"{estado['enriquecimiento'].necesidad}. {estado['mensaje']}"
-    trozos = buscar_servicios(consulta, cantidad=2)
+    # Pedimos 3 trozos y quitamos las condiciones generales: así quedan 2 SERVICIOS de verdad
+    # (antes, si el RAG devolvía las condiciones, salían repetidas y solo quedaba 1 servicio)
+    trozos = [
+        t for t in buscar_servicios(consulta, cantidad=3)
+        if t.metadata["servicio"] != "Condiciones generales"
+    ][:2]
 
-    # Añadimos siempre las condiciones generales (IVA, consultoría gratis, descuentos)
+    # Añadimos siempre las condiciones generales (IVA, consultoría gratis, descuentos), una sola vez
     condiciones = [t for t in trocear_catalogo() if t.metadata["servicio"] == "Condiciones generales"]
 
     texto = "\n\n".join(t.page_content for t in trozos + condiciones)
