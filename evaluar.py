@@ -17,6 +17,7 @@ from langchain_core.callbacks import get_usage_metadata_callback
 from app.agente.grafo import agente
 from app.config import config
 from app.observabilidad import cerrar_langfuse, config_agente
+from app.reintentos import con_reintentos
 
 RUTA_CASOS = Path("evaluacion/casos.json")
 RUTA_RESULTADOS = Path("evaluacion/resultados.json")
@@ -24,9 +25,6 @@ RUTA_INFORME = Path("evaluacion/informe.md")
 
 NOTA_CALIENTE = 70        # la misma frontera que usa el lead routing (≥ 70 → Marta)
 PAUSA_SEGUNDOS = 4        # pausa entre ejecuciones para no pasarnos del límite gratuito de Gemini
-REINTENTOS = 3            # si Google está saturado (503), tarda demasiado (504) o nos frena (429), reintentamos
-ESPERA_REINTENTO = 30     # segundos de espera antes del 1.er reintento (luego 60, 90...)
-ERRORES_TEMPORALES = ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "504", "DEADLINE_EXCEEDED", "timed out")
 
 
 def calcular_coste(uso: dict) -> float:
@@ -73,22 +71,6 @@ def ejecutar_caso(caso: dict) -> dict:
     }
 
 
-def ejecutar_con_reintentos(caso: dict) -> dict:
-    """Como ejecutar_caso, pero si Google está saturado espera y lo vuelve a intentar."""
-    for intento in range(1, REINTENTOS + 1):
-        try:
-            ejecucion = ejecutar_caso(caso)
-            ejecucion["reintentos"] = intento - 1
-            return ejecucion
-        except Exception as error:
-            temporal = any(codigo in str(error) for codigo in ERRORES_TEMPORALES)
-            if not temporal or intento == REINTENTOS:
-                raise  # error de verdad, o ya no quedan intentos
-            espera = ESPERA_REINTENTO * intento
-            print(f"   ⏳ Google saturado, espero {espera} s y lo reintento ({intento}/{REINTENTOS - 1})...")
-            time.sleep(espera)
-
-
 def porcentaje(valores: list[bool]) -> float:
     return 100 * sum(valores) / len(valores) if valores else 0.0
 
@@ -103,7 +85,9 @@ def main() -> None:
         ejecuciones = []
         for intento in range(1, repeticiones + 1):
             try:
-                ejecucion = ejecutar_con_reintentos(caso)
+                # Si Google está saturado, espera 30 s y luego 60 s antes de rendirse
+                ejecucion, reintentos = con_reintentos(lambda: ejecutar_caso(caso))
+                ejecucion["reintentos"] = reintentos
                 marca = "✅" if ejecucion["nota_en_rango"] else "❌"
                 print(f"{marca} {caso['id']:<26} intento {intento}: nota {ejecucion['nota']:>3} "
                       f"(esperado {caso['nota_min']}-{caso['nota_max']})")

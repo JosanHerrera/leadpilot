@@ -16,6 +16,7 @@ from app.database import Base, SesionLocal, motor, obtener_sesion
 from app.hubspot import FASE_CALIFICACION, FASE_CERRADO_PERDIDO, NOMBRES_COMERCIALES, enviar_a_hubspot, mover_negocio
 from app.models import Lead
 from app.observabilidad import cerrar_langfuse, config_agente
+from app.reintentos import con_reintentos
 from app.schemas import EmailEditar, LeadCrear, LeadRespuesta
 
 
@@ -102,11 +103,17 @@ def procesar_lead(lead_id: int) -> None:
         datos = {"nombre": lead.nombre, "email": lead.email, "empresa": lead.empresa, "mensaje": lead.mensaje}
 
         # 1. El agente lo analiza: enrichment + scoring + RAG + email
-        try:
+        def ejecutar_agente():
+            """Un intento del agente. Devuelve el resultado y cuánto tardó (sin contar las esperas)."""
             cronometro = time.perf_counter()
+            resultado = agente.invoke(datos, config=config_agente(f"lead_{lead.id}", ["produccion"]))
+            return resultado, time.perf_counter() - cronometro
+
+        try:
             with get_usage_metadata_callback() as contador:  # cuenta los tokens de todas las llamadas
-                resultado = agente.invoke(datos, config=config_agente(f"lead_{lead.id}", ["produccion"]))
-            lead.duracion_ia_seg = round(time.perf_counter() - cronometro, 1)
+                # Si Google está saturado, espera 20 s y luego 40 s antes de rendirse
+                (resultado, duracion), _ = con_reintentos(ejecutar_agente, espera=20, etiqueta=f"Lead {lead.id}: ")
+            lead.duracion_ia_seg = round(duracion, 1)
             registrar_coste(lead, contador.usage_metadata)
 
             info = resultado["enriquecimiento"]
