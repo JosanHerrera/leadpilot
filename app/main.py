@@ -15,6 +15,7 @@ from app.correo import enviar_email
 from app.database import Base, SesionLocal, motor, obtener_sesion
 from app.hubspot import FASE_CALIFICACION, FASE_CERRADO_PERDIDO, NOMBRES_COMERCIALES, enviar_a_hubspot, mover_negocio
 from app.models import Lead
+from app.observabilidad import cerrar_langfuse, config_agente
 from app.schemas import EmailEditar, LeadCrear, LeadRespuesta
 
 
@@ -23,13 +24,15 @@ async def ciclo_de_vida(app: FastAPI):
     # Al arrancar la API: crea las tablas que no existan todavía
     Base.metadata.create_all(bind=motor)
     yield
+    # Al apagar la API: envía a Langfuse lo que quede pendiente
+    cerrar_langfuse()
 
 
 # Creamos la aplicación (el "camarero")
 app = FastAPI(
     title="LeadPilot API",
     description="Agente comercial con IA para Nexora Solutions S.L. (empresa ficticia)",
-    version="0.6.0",
+    version="0.7.0",
     lifespan=ciclo_de_vida,
 )
 
@@ -102,7 +105,7 @@ def procesar_lead(lead_id: int) -> None:
         try:
             cronometro = time.perf_counter()
             with get_usage_metadata_callback() as contador:  # cuenta los tokens de todas las llamadas
-                resultado = agente.invoke(datos)
+                resultado = agente.invoke(datos, config=config_agente(f"lead_{lead.id}", ["produccion"]))
             lead.duracion_ia_seg = round(time.perf_counter() - cronometro, 1)
             registrar_coste(lead, contador.usage_metadata)
 

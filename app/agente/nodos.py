@@ -40,12 +40,23 @@ def puntuar(estado: EstadoLead) -> dict:
 
 Puntúa de 0 a 100 el interés comercial de este posible cliente.
 
-Criterios:
-- Sube la nota si su necesidad encaja con los servicios de Nexora.
-- Sube la nota si pide precios, presupuesto o reunión (tiene prisa por comprar).
-- Sube la nota si es una empresa mediana o grande.
-- Sube la nota si usa un email de empresa (no gmail, hotmail, etc.).
-- Baja mucho la nota si el mensaje es vago, no tiene relación o parece spam.
+Primero decide en qué franja está y después elige la nota dentro de esa franja:
+
+- 80-100: necesidad concreta que encaja con Nexora Y señales claras de compra
+  (presupuesto, plazo, urgencia o reunión) Y empresa mediana o grande.
+- 60-79: necesidad concreta que encaja con Nexora y alguna señal de compra,
+  pero falta algo (empresa pequeña, sin plazo o sin presupuesto).
+- 40-59: necesidad que encaja con Nexora pero solo pide información,
+  sin urgencia ni señales claras de compra.
+- 20-39: mensaje vago, sin una necesidad concreta (por ejemplo "queremos saber qué ofrecéis").
+- 0-19: no es un cliente real: spam, estudiantes, particulares
+  o algo que Nexora no vende.
+
+Reglas importantes:
+- El tamaño de la empresa y el email de empresa solo sirven para afinar
+  dentro de la franja. Nunca suben un lead a una franja superior.
+- Un mensaje vago nunca pasa de 39, aunque la empresa sea grande.
+- Preguntar "qué precios o planes tenéis" sin plazo ni urgencia es interés, no intención de compra.
 
 Datos del cliente:
 Empresa: {estado["empresa"]}
@@ -55,7 +66,7 @@ Sector: {info.sector}
 Tamaño estimado: {info.tamano_estimado}
 Necesidad: {info.necesidad}
 
-Explica el motivo de la nota en una o dos frases, en español."""
+Explica el motivo de la nota en una o dos frases, en español, indicando la franja."""
 
     resultado = llm.invoke(instrucciones)
     return {"puntuacion": resultado}

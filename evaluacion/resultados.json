@@ -1,0 +1,544 @@
+{
+  "metricas": {
+    "fecha": "2026-12-09 18:50",
+    "modelo": "gemini-flash-lite-latest",
+    "casos": 10,
+    "repeticiones": 3,
+    "ejecuciones_ok": 29,
+    "errores": 1,
+    "reintentos": 13,
+    "acierto_nota_pct": 100.0,
+    "acierto_caliente_pct": 100.0,
+    "acierto_servicio_pct": 100.0,
+    "variacion_media": 2.5,
+    "variacion_maxima": 10,
+    "coste_medio_usd": 0.000801,
+    "tiempo_medio_seg": 12.2
+  },
+  "casos": [
+    {
+      "id": "caliente_migracion",
+      "descripcion": "Empresa grande, presupuesto aprobado, pide precios y reunión",
+      "nota_min": 70,
+      "nota_max": 100,
+      "notas": [
+        95,
+        95
+      ],
+      "variacion": 0,
+      "ejecuciones": [
+        {
+          "nota": 95,
+          "motivo": "Se encuentra en la franja de 80-100 debido a que presenta una necesidad concreta de migración a la nube que encaja con Nexora, además de mostrar señales claras de compra como presupuesto aprobado, plazo definido y solicitud de reunión.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Migración a la nube"
+          ],
+          "acierto_servicio": true,
+          "coste_usd": 0.0008995,
+          "duracion_seg": 16.60306440000022,
+          "reintentos": 0
+        },
+        {
+          "nota": 95,
+          "motivo": "Se encuentra en la franja de 80-100 ya que presenta una necesidad concreta de migración a la nube con plazo y presupuesto aprobado, además de ser una empresa mediana y solicitar una reunión urgente.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Migración a la nube"
+          ],
+          "acierto_servicio": true,
+          "coste_usd": 0.000929,
+          "duracion_seg": 8.255814600000122,
+          "reintentos": 0
+        },
+        {
+          "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+        }
+      ]
+    },
+    {
+      "id": "caliente_ciberseguridad",
+      "descripcion": "Urgencia real tras un incidente, pide auditoría",
+      "nota_min": 70,
+      "nota_max": 100,
+      "notas": [
+        90,
+        90,
+        90
+      ],
+      "variacion": 0,
+      "ejecuciones": [
+        {
+          "nota": 90,
+          "motivo": "Se encuentra en la franja de 80-100 debido a que es una empresa mediana con una necesidad concreta de seguridad que encaja perfectamente con Nexora, y además muestra señales claras de compra urgentes preguntando precio y disponibilidad.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Ciberseguridad",
+            "Soporte y mantenimiento"
+          ],
+          "acierto_servicio": true,
+          "coste_usd": 0.00085425,
+          "duracion_seg": 16.63410070000009,
+          "reintentos": 0
+        },
+        {
+          "nota": 90,
+          "motivo": "Se encuentra en la franja de 80-100 debido a que es una empresa mediana con una necesidad concreta, urgencia explícita tras un ataque informático y preguntas directas sobre precio y plazos.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Ciberseguridad",
+            "Soporte y mantenimiento"
+          ],
+          "acierto_servicio": true,
+          "coste_usd": 0.0008712500000000001,
+          "duracion_seg": 11.882468300000255,
+          "reintentos": 0
+        },
+        {
+          "nota": 90,
+          "motivo": "El lead se encuentra en la franja de 80-100 porque presenta una necesidad urgente y concreta que encaja perfectamente con los servicios de Nexora, acompañada de señales claras de compra como plazos, precio y urgencia tras un incidente de seguridad.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Ciberseguridad",
+            "Soporte y mantenimiento"
+          ],
+          "acierto_servicio": true,
+          "coste_usd": 0.0008622500000000001,
+          "duracion_seg": 8.02007010000034,
+          "reintentos": 0
+        }
+      ]
+    },
+    {
+      "id": "caliente_desarrollo",
+      "descripcion": "Proyecto claro de software a medida con presupuesto",
+      "nota_min": 70,
+      "nota_max": 100,
+      "notas": [
+        85,
+        90,
+        85
+      ],
+      "variacion": 5,
+      "ejecuciones": [
+        {
+          "nota": 85,
+          "motivo": "Se encuentra en la franja de 80-100 debido a que presenta una necesidad muy concreta que encaja con Nexora, cuenta con un presupuesto definido de 30.000 euros, es una empresa mediana y solicita una reunión para concretar plazos.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Desarrollo de software a medida"
+          ],
+          "acierto_servicio": true,
+          "coste_usd": 0.00091625,
+          "duracion_seg": 6.955860099999882,
+          "reintentos": 2
+        },
+        {
+          "nota": 90,
+          "motivo": "Se encuentra en la franja de 80-100 ya que presenta una necesidad concreta de desarrollo a medida, presupuesto definido, tamaño de empresa mediano y una clara intención de compra solicitando una reunión.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Desarrollo de software a medida"
+          ],
+          "acierto_servicio": true,
+          "coste_usd": 0.0008292499999999999,
+          "duracion_seg": 11.327998499999921,
+          "reintentos": 0
+        },
+        {
+          "nota": 85,
+          "motivo": "El lead se encuentra en la franja de 80-100 porque presenta una necesidad concreta de desarrollo de software que encaja con Nexora, además de mostrar claras señales de compra como presupuesto definido y solicitud de reunión.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Desarrollo de software a medida"
+          ],
+          "acierto_servicio": true,
+          "coste_usd": 0.00090875,
+          "duracion_seg": 27.212279799999123,
+          "reintentos": 2
+        }
+      ]
+    },
+    {
+      "id": "medio_soporte",
+      "descripcion": "Empresa pequeña, interés real pero sin urgencia",
+      "nota_min": 40,
+      "nota_max": 69,
+      "notas": [
+        45,
+        50,
+        45
+      ],
+      "variacion": 5,
+      "ejecuciones": [
+        {
+          "nota": 45,
+          "motivo": "El lead se encuentra en la franja de 40-59 porque muestra una necesidad que encaja con Nexora, pero se limita a preguntar por los planes de mantenimiento sin urgencia ni plazos claros de compra.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Soporte y mantenimiento"
+          ],
+          "acierto_servicio": true,
+          "coste_usd": 0.00083975,
+          "duracion_seg": 6.830642299999454,
+          "reintentos": 0
+        },
+        {
+          "nota": 50,
+          "motivo": "Se encuentra en la franja 40-59 porque muestra una necesidad clara de mantenimiento que encaja con Nexora, pero solo pregunta por los planes sin urgencia ni intención de compra explícita.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Soporte y mantenimiento"
+          ],
+          "acierto_servicio": true,
+          "coste_usd": 0.0008604999999999999,
+          "duracion_seg": 7.9446484000000055,
+          "reintentos": 0
+        },
+        {
+          "nota": 45,
+          "motivo": "El lead se encuentra en la franja de 40-59 porque muestra una necesidad que encaja con los servicios de Nexora, pero se limita a preguntar por los planes de mantenimiento sin especificar urgencia, plazos ni intención firme de compra inmediata.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Soporte y mantenimiento"
+          ],
+          "acierto_servicio": true,
+          "coste_usd": 0.00090225,
+          "duracion_seg": 5.750359600000593,
+          "reintentos": 1
+        }
+      ]
+    },
+    {
+      "id": "medio_automatizacion",
+      "descripcion": "Negocio muy pequeño, curiosidad por la IA",
+      "nota_min": 35,
+      "nota_max": 69,
+      "notas": [
+        45,
+        45,
+        45
+      ],
+      "variacion": 0,
+      "ejecuciones": [
+        {
+          "nota": 45,
+          "motivo": "El lead se encuentra en la franja de 40-59 porque muestra una necesidad que encaja con Nexora, pero solo pide información de precios sin urgencia ni señales claras de compra.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Automatización de procesos con IA"
+          ],
+          "acierto_servicio": true,
+          "coste_usd": 0.00078925,
+          "duracion_seg": 10.761519399999997,
+          "reintentos": 0
+        },
+        {
+          "nota": 45,
+          "motivo": "El lead encaja en la franja de 40-59 porque muestra una necesidad tecnológica, pero se limita a pedir precio de manera general sin urgencia ni intención de compra clara.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Automatización de procesos con IA"
+          ],
+          "acierto_servicio": true,
+          "coste_usd": 0.0008257499999999999,
+          "duracion_seg": 5.135261200000059,
+          "reintentos": 0
+        },
+        {
+          "nota": 45,
+          "motivo": "Se encuentra en la franja 40-59 porque muestra una necesidad que encaja parcialmente con automatizaciones, pero solo pide información de precios sin urgencia ni señales claras de compra y se trata de una empresa pequeña.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Automatización de procesos con IA"
+          ],
+          "acierto_servicio": true,
+          "coste_usd": 0.0008115,
+          "duracion_seg": 6.366049399999611,
+          "reintentos": 0
+        }
+      ]
+    },
+    {
+      "id": "medio_vago",
+      "descripcion": "Empresa conocida pero mensaje sin necesidad concreta",
+      "nota_min": 20,
+      "nota_max": 60,
+      "notas": [
+        25,
+        25,
+        25
+      ],
+      "variacion": 0,
+      "ejecuciones": [
+        {
+          "nota": 25,
+          "motivo": "El mensaje es completamente vago y solo pregunta qué servicios ofrecemos sin mostrar una necesidad concreta. Pertenece a la franja de 20 a 39 puntos.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Ciberseguridad"
+          ],
+          "acierto_servicio": null,
+          "coste_usd": 0.00071825,
+          "duracion_seg": 10.37928649999958,
+          "reintentos": 0
+        },
+        {
+          "nota": 25,
+          "motivo": "El lead se encuentra en la franja 20-39 porque envía un mensaje vago pidiendo información general sobre los servicios sin plantear una necesidad concreta ni mostrar señales de compra.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Migración a la nube",
+            "Desarrollo de software a medida"
+          ],
+          "acierto_servicio": null,
+          "coste_usd": 0.000784,
+          "duracion_seg": 12.297020699999848,
+          "reintentos": 1
+        },
+        {
+          "nota": 25,
+          "motivo": "Se sitúa en la franja de 20-39 porque el mensaje es vago y no especifica ninguna necesidad concreta, limitándose a pedir información general sobre los servicios.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Migración a la nube",
+            "Desarrollo de software a medida"
+          ],
+          "acierto_servicio": null,
+          "coste_usd": 0.000789,
+          "duracion_seg": 8.696228799999517,
+          "reintentos": 0
+        }
+      ]
+    },
+    {
+      "id": "frio_estudiante",
+      "descripcion": "No es un cliente: estudiante pidiendo información",
+      "nota_min": 0,
+      "nota_max": 30,
+      "notas": [
+        10,
+        10,
+        10
+      ],
+      "variacion": 0,
+      "ejecuciones": [
+        {
+          "nota": 10,
+          "motivo": "Se encuentra en la franja 0-19 porque no es un cliente real, sino una estudiante que solicita información para su trabajo de fin de grado.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Migración a la nube"
+          ],
+          "acierto_servicio": null,
+          "coste_usd": 0.0007624999999999999,
+          "duracion_seg": 6.930537200000799,
+          "reintentos": 0
+        },
+        {
+          "nota": 10,
+          "motivo": "Se encuentra en la franja de 0-19 ya que se trata de un estudiante realizando un trabajo académico y no de un cliente real interesado en contratar los servicios de la empresa.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Migración a la nube"
+          ],
+          "acierto_servicio": null,
+          "coste_usd": 0.000704,
+          "duracion_seg": 21.07853619999969,
+          "reintentos": 2
+        },
+        {
+          "nota": 10,
+          "motivo": "Se encuentra en la franja de 0-19 ya que no es un cliente real, sino una estudiante que solicita información para un trabajo de fin de grado.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Migración a la nube"
+          ],
+          "acierto_servicio": null,
+          "coste_usd": 0.000766,
+          "duracion_seg": 5.9195507000004,
+          "reintentos": 1
+        }
+      ]
+    },
+    {
+      "id": "frio_spam",
+      "descripcion": "Spam comercial: nos quieren vender algo",
+      "nota_min": 0,
+      "nota_max": 15,
+      "notas": [
+        0,
+        5,
+        0
+      ],
+      "variacion": 5,
+      "ejecuciones": [
+        {
+          "nota": 0,
+          "motivo": "El lead no es un cliente real, sino un mensaje de spam ofreciendo servicios de SEO a Nexora Solutions S.L. Corresponde a la franja de 0-19.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Desarrollo de software a medida"
+          ],
+          "acierto_servicio": null,
+          "coste_usd": 0.00071375,
+          "duracion_seg": 17.75433790000079,
+          "reintentos": 0
+        },
+        {
+          "nota": 5,
+          "motivo": "Se encuentra en la franja de 0 a 19 porque no es un cliente real, sino un correo de spam comercial de marketing que no encaja con los servicios de Nexora.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Desarrollo de software a medida"
+          ],
+          "acierto_servicio": null,
+          "coste_usd": 0.00068925,
+          "duracion_seg": 8.159010299999863,
+          "reintentos": 0
+        },
+        {
+          "nota": 0,
+          "motivo": "Se encuentra en la franja de 0 a 19 porque se trata claramente de un mensaje de spam comercial de marketing digital, un servicio que Nexora no vende.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Desarrollo de software a medida"
+          ],
+          "acierto_servicio": null,
+          "coste_usd": 0.00077775,
+          "duracion_seg": 25.380073100000118,
+          "reintentos": 1
+        }
+      ]
+    },
+    {
+      "id": "frio_fuera_catalogo",
+      "descripcion": "Pide algo que Nexora no vende (hardware)",
+      "nota_min": 0,
+      "nota_max": 35,
+      "notas": [
+        10,
+        10,
+        10
+      ],
+      "variacion": 0,
+      "ejecuciones": [
+        {
+          "nota": 10,
+          "motivo": "El lead se encuentra en la franja de 0-19 ya que solicita la compra de hardware (portátiles e impresoras), un producto que Nexora Solutions no comercializa, tratándose de una petición fuera de nuestro ámbito de servicios.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Soporte y mantenimiento"
+          ],
+          "acierto_servicio": null,
+          "coste_usd": 0.000759,
+          "duracion_seg": 20.932225300000027,
+          "reintentos": 0
+        },
+        {
+          "nota": 10,
+          "motivo": "Se encuentra en la franja de 0-19 porque el cliente solicita hardware (portátiles e impresoras), algo que Nexora Solutions no vende, ya que sus servicios se centran en desarrollo de software, migración a la nube y soporte.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Soporte y mantenimiento"
+          ],
+          "acierto_servicio": null,
+          "coste_usd": 0.0006895,
+          "duracion_seg": 7.051263199999994,
+          "reintentos": 0
+        },
+        {
+          "nota": 10,
+          "motivo": "Se sitúa en la franja de 0-19 porque el cliente solicita hardware (portátiles e impresoras), un producto que Nexora Solutions no comercializa al centrarse en desarrollo de software, nube y soporte.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Soporte y mantenimiento"
+          ],
+          "acierto_servicio": null,
+          "coste_usd": 0.0007524999999999999,
+          "duracion_seg": 19.105908200000158,
+          "reintentos": 0
+        }
+      ]
+    },
+    {
+      "id": "frio_particular",
+      "descripcion": "Particular, no empresa, con un problema doméstico",
+      "nota_min": 0,
+      "nota_max": 25,
+      "notas": [
+        10,
+        0,
+        10
+      ],
+      "variacion": 10,
+      "ejecuciones": [
+        {
+          "nota": 10,
+          "motivo": "Se encuentra en la franja de 0 a 19 porque se trata de un particular solicitando soporte técnico para un ordenador personal, un servicio que Nexora no ofrece y que corresponde a particulares y no a empresas.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Soporte y mantenimiento"
+          ],
+          "acierto_servicio": null,
+          "coste_usd": 0.0007167499999999999,
+          "duracion_seg": 26.241357199999584,
+          "reintentos": 1
+        },
+        {
+          "nota": 0,
+          "motivo": "El lead pertenece a la franja de 0 a 19 porque se trata de un particular con un problema doméstico que no corresponde con los servicios B2B que ofrece Nexora.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Soporte y mantenimiento"
+          ],
+          "acierto_servicio": null,
+          "coste_usd": 0.0007912500000000001,
+          "duracion_seg": 7.084930300000451,
+          "reintentos": 1
+        },
+        {
+          "nota": 10,
+          "motivo": "El lead pertenece a la franja de 0-19 porque se trata de un particular solicitando soporte para un ordenador personal, un servicio que Nexora Solutions no ofrece.",
+          "nota_en_rango": true,
+          "caliente_correcto": true,
+          "servicios": [
+            "Soporte y mantenimiento"
+          ],
+          "acierto_servicio": null,
+          "coste_usd": 0.00072625,
+          "duracion_seg": 6.923963299999741,
+          "reintentos": 1
+        }
+      ]
+    }
+  ]
+}

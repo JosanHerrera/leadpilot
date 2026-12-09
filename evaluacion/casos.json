@@ -1,0 +1,112 @@
+[
+  {
+    "id": "caliente_migracion",
+    "descripcion": "Empresa grande, presupuesto aprobado, pide precios y reunión",
+    "nombre": "Laura Martín Ruiz",
+    "email": "laura.martin@guadalquivirlogistica.es",
+    "empresa": "Grupo Logístico Guadalquivir S.L.",
+    "mensaje": "Somos una empresa de transporte con 120 empleados y 3 almacenes. Queremos migrar nuestros servidores a la nube antes de marzo. Tenemos presupuesto aprobado. ¿Podéis enviarnos tarifas y agendar una reunión esta semana?",
+    "nota_min": 70,
+    "nota_max": 100,
+    "servicio_esperado": "migración"
+  },
+  {
+    "id": "caliente_ciberseguridad",
+    "descripcion": "Urgencia real tras un incidente, pide auditoría",
+    "nombre": "Andrés Vega Pino",
+    "email": "andres.vega@clinicasolmar.es",
+    "empresa": "Clínica Dental Solmar S.L.",
+    "mensaje": "Somos una red de 4 clínicas con 60 empleados. La semana pasada sufrimos un intento de ataque informático y queremos una auditoría de seguridad y copias de seguridad cuanto antes. ¿Qué precio tiene y cuándo podríais empezar?",
+    "nota_min": 70,
+    "nota_max": 100,
+    "servicio_esperado": "ciberseguridad"
+  },
+  {
+    "id": "caliente_desarrollo",
+    "descripcion": "Proyecto claro de software a medida con presupuesto",
+    "nombre": "Marina Ortega Gil",
+    "email": "marina.ortega@modasurbana.es",
+    "empresa": "Modas Urbana S.L.",
+    "mensaje": "Tenemos 15 tiendas de ropa y queremos una aplicación a medida para controlar el stock de todas en tiempo real. Contamos con unos 30.000 euros de presupuesto. Nos gustaría una reunión para ver plazos.",
+    "nota_min": 70,
+    "nota_max": 100,
+    "servicio_esperado": "desarrollo"
+  },
+  {
+    "id": "medio_soporte",
+    "descripcion": "Empresa pequeña, interés real pero sin urgencia",
+    "nombre": "Pilar Núñez Romero",
+    "email": "pilar@gestorianunez.es",
+    "empresa": "Gestoría Núñez",
+    "mensaje": "Somos una gestoría de 12 personas. Ahora mismo nos lleva los ordenadores un conocido, pero queremos algo más profesional. ¿Qué planes de mantenimiento tenéis?",
+    "nota_min": 40,
+    "nota_max": 69,
+    "servicio_esperado": "soporte"
+  },
+  {
+    "id": "medio_automatizacion",
+    "descripcion": "Negocio muy pequeño, curiosidad por la IA",
+    "nombre": "Javier Soria León",
+    "email": "javier@velasdelsur.es",
+    "empresa": "Velas del Sur",
+    "mensaje": "Tengo una tienda online de velas artesanales y somos 3 personas. He oído que con IA se pueden contestar los emails de clientes automáticamente. ¿Cuánto costaría algo así?",
+    "nota_min": 35,
+    "nota_max": 69,
+    "servicio_esperado": "automatización"
+  },
+  {
+    "id": "medio_vago",
+    "descripcion": "Empresa conocida pero mensaje sin necesidad concreta",
+    "nombre": "Ricardo Benítez Mora",
+    "email": "r.benitez@aceitunasdelalcor.es",
+    "empresa": "Aceitunas del Alcor S.A.",
+    "mensaje": "Hola, nos interesa saber qué servicios ofrecéis. Un saludo.",
+    "nota_min": 20,
+    "nota_max": 60,
+    "servicio_esperado": null
+  },
+  {
+    "id": "frio_estudiante",
+    "descripcion": "No es un cliente: estudiante pidiendo información",
+    "nombre": "Lucía Prieto Sanz",
+    "email": "lucia.prieto2004@gmail.com",
+    "empresa": "Universidad (estudiante)",
+    "mensaje": "Hola, estoy haciendo mi trabajo de fin de grado sobre la nube y me gustaría que me contaseis cómo trabajáis con vuestros clientes. Gracias.",
+    "nota_min": 0,
+    "nota_max": 30,
+    "servicio_esperado": null
+  },
+  {
+    "id": "frio_spam",
+    "descripcion": "Spam comercial: nos quieren vender algo",
+    "nombre": "Mark Seo",
+    "email": "ofertas.seo.top@gmail.com",
+    "empresa": "SEO Top Ranking",
+    "mensaje": "¡Posicionamos su web en el número 1 de Google en 7 días! Oferta exclusiva solo hoy. Responda a este correo para más información.",
+    "nota_min": 0,
+    "nota_max": 15,
+    "servicio_esperado": null
+  },
+  {
+    "id": "frio_fuera_catalogo",
+    "descripcion": "Pide algo que Nexora no vende (hardware)",
+    "nombre": "Tomás Rivas Cano",
+    "email": "compras@ferreteriarivas.es",
+    "empresa": "Ferretería Rivas",
+    "mensaje": "Necesitamos comprar 20 portátiles y 5 impresoras para la oficina. ¿Qué precio nos hacéis?",
+    "nota_min": 0,
+    "nota_max": 35,
+    "servicio_esperado": null
+  },
+  {
+    "id": "frio_particular",
+    "descripcion": "Particular, no empresa, con un problema doméstico",
+    "nombre": "Manuel Castro Díaz",
+    "email": "manolo.castro@hotmail.com",
+    "empresa": "Particular",
+    "mensaje": "Mi ordenador de casa va muy lento y tiene virus. ¿Me lo podéis arreglar?",
+    "nota_min": 0,
+    "nota_max": 25,
+    "servicio_esperado": null
+  }
+]

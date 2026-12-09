@@ -34,6 +34,9 @@ class Configuracion(BaseSettings):
     # Páginas web que pueden llamar a la API desde el navegador (separadas por comas).
     # "*" = cualquiera (en tu PC). En Render pondremos solo la dirección del formulario.
     cors_origenes: str = "*"
+    langfuse_public_key: str = ""   # vacías = Langfuse desactivado (pruebas, CI)
+    langfuse_secret_key: str = ""
+    langfuse_host: str = "https://cloud.langfuse.com"  # región de Europa
 
     # Le decimos dónde está el archivo de secretos
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")

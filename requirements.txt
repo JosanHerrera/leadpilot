@@ -9,3 +9,4 @@ langgraph==1.2.25
 langchain-google-genai==4.4.2
 langchain-chroma==1.2.0
 streamlit==1.68.0
+langfuse==5.3.0
