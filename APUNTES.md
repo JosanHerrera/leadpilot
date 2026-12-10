@@ -315,4 +315,112 @@ Conceptos y herramientas aprendidos durante el proyecto.
   - 512 MB de memoria.
   - El disco se borra en cada reinicio (por eso el catálogo se indexa al arrancar).
 - **Variables de entorno:** las claves se ponen en Render → Environment. Nunca van en el código ni en GitHub.
-- **$PORT:** Render elige el puerto (10000) y nos lo pasa en la variable `PORT`. Por eso
+- **$PORT:** Render elige el puerto (10000) y nos lo pasa en la variable `PORT`. Por eso arrancamos con `--port "${PORT:-8000}"`, que significa "usa PORT y, si no existe, usa 8000".
+
+### Neon (la base de datos en la nube)
+- **Qué es:** PostgreSQL en la nube, gratis para siempre.
+- Se usa la URL **directa** (no la *pooled*) con `sslmode=require`, que obliga a que la conexión vaya cifrada.
+
+### Health check (comprobación de salud)
+- Render llama a una ruta (`/` en la API, `/_stcore/health` en el panel) para saber si el servicio está vivo.
+- **Despliegue sin caída (*zero-downtime*):** la versión antigua sigue funcionando hasta que la nueva responde bien. Si la nueva falla, no se rompe nada.
+
+### Problema real que resolvimos: la API no arrancaba
+- **Síntoma:** el despliegue se quedaba esperando sin ningún mensaje después de `Deploying...`.
+- **Causa:** al arrancar, primero se indexaba el catálogo (cargar ChromaDB y llamar a Gemini). En la máquina gratuita, lenta, tardaba tanto que la API no se encendía y Render pensaba que estaba caída.
+- **Diagnóstico:** probé `python indexar_catalogo.py` en mi PC → funcionaba, así que el problema era de Render, no de Gemini.
+- **Solución** en `iniciar_api.sh`:
+  - `timeout 180 python indexar_catalogo.py &`
+    - `&` → lo ejecuta en segundo plano, sin esperar.
+    - `timeout 180` → lo corta a los 3 minutos si se cuelga.
+  - `exec fastapi run ...` → la API se enciende al momento.
+- **Caso límite:** si llega un lead antes de que termine la indexación, ese lead queda en `error_ia`. No se pierde: se arregla con 🔁 Reintentar.
+
+### Scripts de arranque (.sh) y saltos de línea
+- La orden de arranque de Docker en Render daba error 127 por las comillas → la pasamos a scripts: `sh iniciar_api.sh` y `sh iniciar_panel.sh`.
+- **LF vs CRLF:** Windows termina las líneas con CRLF y Linux con LF. Un `.sh` con CRLF falla en Linux. `.gitattributes` con `*.sh text eol=lf` lo evita.
+
+### Seguridad
+- **Clave de la API (`X-API-Key`):** las rutas privadas (ver, editar, aprobar, descartar y reintentar leads) exigen una clave. La ruta pública es enviar un lead.
+  - Se compara con `hmac.compare_digest`, que tarda lo mismo acierte o falle, para que no se pueda adivinar la clave midiendo tiempos.
+  - En local la clave está vacía, así que no hay cerradura.
+- **CORS:** el navegador solo deja llamar a la API desde las webs que la API autoriza. En Render: `CORS_ORIGENES=https://nexora-formulario.onrender.com` (sin `/` al final).
+- **Panel en modo escaparate:**
+  - Los visitantes ven los leads, con el email parcialmente oculto (`la•••••@dominio.com`).
+  - Solo yo puedo aprobar o descartar, con la contraseña `PANEL_PASSWORD`.
+  - `DEMO_ACCIONES_PUBLICAS=false` por defecto.
+- **RGPD:** ocultar datos personales en el panel público y pedir en el formulario que se usen datos inventados.
+
+### Email desde Render
+- Render gratis bloquea el envío de correo por los puertos 25, 465 y 587, pero el **2525** (el que usa Mailtrap) funciona.
+
+### n8n en internet
+- n8n se queda **solo en local**. Alojarlo en internet costaría dinero o sería poco fiable.
+- En internet, el formulario llama directamente a la API (`POST /leads`).
+- Para la entrevista: "en local uso n8n como capa de automatización; en la demo pública, el formulario llama directo a la API para que sea gratis".
+
+### Para explicar en una entrevista
+> "Desplegué LeadPilot con Docker en Render y PostgreSQL en Neon, gratis. Cada push a GitHub ejecuta las pruebas con GitHub Actions y Render despliega automáticamente. Protegí la API con clave y CORS, y el panel público oculta los datos personales. Tuve un problema de arranque en la máquina gratuita y lo resolví indexando el catálogo en segundo plano para que la API pasara la comprobación de salud."
+
+## Fase 7 — Evaluación, observabilidad y README
+
+### Set de evaluación (el "examen" del agente)
+- **Qué es:** una lista de leads inventados (`evaluacion/casos.json`) donde YO decido de antemano qué nota deberían sacar (un rango, por ejemplo 70-100) y qué servicio debería encontrar el RAG.
+- **Por qué rangos y no una nota exacta:** ni un comercial humano pondría siempre la misma cifra.
+- **10 casos:** 3 calientes, 3 medios y 4 fríos, con casos trampa: spam, estudiante, particular, algo que Nexora no vende y un mensaje vago.
+- `evaluar.py` pasa cada caso **3 veces** por el agente (directamente, sin base de datos, HubSpot ni emails) y mide:
+  - **Nota en rango:** % de notas dentro del rango esperado.
+  - **Caliente / no caliente:** si acierta el lead routing (≥ 70 → Marta). Es la más importante para el negocio.
+  - **RAG:** si encuentra el servicio correcto.
+  - **Variación:** cuánto cambia la nota del mismo lead entre ejecuciones (estabilidad).
+  - **Coste y tiempo medio** por lead.
+- Guarda un informe en Markdown (`evaluacion/informe.md`) y los datos en JSON.
+
+### Lo que descubrió el examen
+- **Antes:** 76 % en rango y 84 % en routing. El agente era **estable pero sesgado**: inflaba los leads medios (gestoría 75-85, mensaje vago 65-75).
+- **Causa:** el prompt de `puntuar` solo decía "sube la nota si…" y el modelo sumaba puntos por cada cosa buena.
+- **Solución: rúbrica de franjas.** Cada franja tiene significado de negocio:
+  - 80-100: necesidad concreta + señales claras de compra + empresa mediana o grande.
+  - 60-79: necesidad concreta + alguna señal de compra.
+  - 40-59: necesidad que encaja, pero solo pide información.
+  - 20-39: mensaje vago.
+  - 0-19: no es un cliente real (spam, estudiante, particular, algo que no vendemos).
+  - **Regla clave:** el tamaño de la empresa y el email solo afinan dentro de la franja; nunca suben de franja.
+- **Después:** 100 % en rango, 100 % en routing y 100 % en RAG. El coste sube un 8 % (prompt más largo): ~0,0008 $ por lead.
+- **Sobreajuste:** ajusté el prompt viendo los mismos 10 casos, como estudiar con el examen delante. Lo correcto sería añadir casos nuevos. Decirlo demuestra criterio.
+- **Temperatura:** la variación fue baja (media 1,5-2,5 puntos), así que no hizo falta bajarla. Decidido con datos.
+
+### Reintentos con espera creciente (retry con backoff)
+- Gemini gratuito devuelve a menudo **503** (saturado), **504** (tarda demasiado) o **429** (vas muy rápido). Son **errores temporales**: se arreglan esperando.
+- `app/reintentos.py`: si el error es temporal, espera y repite, cada vez esperando más (API: 20 s → 40 s; examen: 30 s → 60 s). Si es **permanente** (por ejemplo, una clave incorrecta), falla al momento, porque esperar no lo arreglaría.
+- **Un solo módulo** compartido por la API y el examen, sin código duplicado.
+- El tiempo guardado del lead **no cuenta las esperas**, para no falsear la métrica.
+
+### Langfuse (observabilidad)
+- **Qué es:** la "caja negra" del agente. Guarda cada paso (enriquecer → puntuar → buscar_catalogo → redactar_email) con entrada, salida, tiempo y tokens.
+- **Quién lo ve:** solo yo (cuenta privada). No aparece en el panel. El panel es para el comercial y Langfuse para el desarrollador.
+- **Plan Hobby:** gratis, sin tarjeta, 50.000 unidades al mes. Región **EU** (`cloud.langfuse.com`).
+- **Claves:** `LANGFUSE_PUBLIC_KEY` (identifica el proyecto), `LANGFUSE_SECRET_KEY` (la contraseña) y `LANGFUSE_HOST`. En `.env` y en Render, nunca en GitHub.
+- **Cómo se conecta:** un *CallbackHandler* que se pasa al agente: `agente.invoke(datos, config=config_agente("lead_3", ["produccion"]))`.
+- **Etiquetas:** `produccion` (leads reales) y `evaluacion` (examen), para no mezclarlos.
+- **Opcional:** sin claves (por ejemplo, en GitHub Actions) el agente funciona igual. La observabilidad nunca debe tumbar el sistema.
+- **RGPD:** la función `ocultar_emails` tapa los emails antes de enviarlos (`la•••@empresa.es`).
+- **Filtro útil:** "Es la observación de raíz" = Cierto → una fila por lead.
+
+### Fallos que encontré gracias a la observabilidad
+- **Condiciones generales duplicadas:** el RAG a veces devolvía "Condiciones generales" como uno de los 2 trozos, y luego el código las añadía otra vez. La IA recibía 1 servicio en vez de 2. **Arreglo:** pedir 3 trozos, quitar las condiciones, quedarse con 2 servicios y añadir las condiciones una sola vez. Con una prueba para que no vuelva a pasar.
+- **No sacar conclusiones de un solo dato:** en un lead, redactar el email tardó el 72 % del tiempo; en otro, puntuar tardó 22 s. La lentitud dependía de la saturación de Google, no del código. Para conclusiones hacen falta medias (Paneles de Langfuse).
+
+### Caso límite: la ñ en el email
+- `nuñez@gmail.com` no es válido: el formato clásico de email no admite ñ ni tildes antes de la @ (Gmail tampoco las permite). La validación del formulario lo detecta antes de llegar a la API.
+
+### README
+- La portada del repositorio: lo que lee un reclutador.
+- Contiene: aviso de empresa ficticia, demo, diagrama **Mermaid** (GitHub lo dibuja solo), tecnologías y por qué, evaluación antes/después, observabilidad, seguridad, cómo ejecutarlo, decisiones y limitaciones, y autor.
+- **Contar las limitaciones** (plan gratuito, sobreajuste, n8n solo en local, sin Alembic) demuestra criterio.
+
+### Pruebas
+- 19 pruebas en total: API (11), observabilidad (3), reintentos (4) y RAG sin duplicados (1).
+
+### Para explicar en una entrevista
+> "Creé un set de evaluación con 10 casos y métricas de negocio. Detectó que el scoring inflaba los leads ambiguos (84 % de acierto en el reparto); lo corregí con una rúbrica de franjas y llegué al 100 %, siendo consciente del riesgo de sobreajuste. Añadí observabilidad con Langfuse, ocultando los datos personales, y gracias a ella encontré un fallo en el contexto del RAG. También implementé reintentos con espera creciente para los errores temporales del LLM."
